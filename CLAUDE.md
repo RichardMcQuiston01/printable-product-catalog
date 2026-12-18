@@ -37,7 +37,8 @@ src/
     html.ts           Single-file HTML and static-site folder
     zip.ts            Zipped static site
     pdf.ts            PDF via optional headless browser
-  validate/           Data validation + helpful, descriptive error messages
+  validate/           Hand-written validation + descriptive, path-based error messages
+  utils/              HTML escaping and URL safety checks
 test/                 Vitest unit + snapshot tests
 examples/             Minimal sample catalogs used by tests and the demo
 ```
@@ -48,14 +49,14 @@ Keep this layout as the code is built; update this section when it changes.
 
 - **Catalog** → brand, cover, optional sections/categories, products, back page.
 - **Product** → id, name, description, images, features, customization options, optional links and QR targets, optional price/SKU.
-- **Template** → decides where text and images go on a page. Templates are registered by id (`cover`, `product-hero`, `product-grid`, `product-detail`, `contact`, …). Custom templates can be registered by the caller.
+- **Template** → decides where text and images go on a page. Built-in templates are `cover`, `product-hero`, `product-grid`, `product-detail`, and `contact`. Callers add or replace templates per call with `options.templates` (there is no global registry).
 - **Theme** → color palette, font selection(s), logo. Becomes CSS variables; templates never hardcode colors or fonts.
 
 ## Tech stack
 
 - TypeScript (strict), ESM first with a CJS build, shipped with `.d.ts` files.
 - Build: `tsup`. Test: `vitest`. Lint/format: Prettier (see `.prettierrc.json`) plus ESLint.
-- Runtime dependencies are minimal and justified. Likely: `qrcode` (QR), `zod` (validation), `fflate` or `archiver` (zip).
+- Runtime dependencies are minimal and justified. Currently none. Likely later: `qrcode` (QR), `fflate` or `archiver` (zip). Validation is hand-written.
 - Optional peers: `playwright` or `puppeteer` (PDF).
 - Print layout uses CSS Paged Media (`@page`, `break-inside`, bleed/margins); do not rely on screen-only layout.
 - Demo is a separate concern (GitHub Pages or a separate repo on Vercel). Keep demo code out of the published package (`files` allow-list in `package.json`).
@@ -101,6 +102,11 @@ Follow `.claude/skills/git-workflow/SKILL.md`:
 - Conventional Commits, summary ≤ 50 characters, body explains why.
 - Merge PRs with a merge commit; do not squash or rebase; do not delete branches.
 - When running as a cloud session, develop on the branch the session assigns.
+
+## Security
+
+- Catalog data is untrusted. Escape every string with `escapeHtml` before putting it in HTML, and validate URLs (`isSafeImageSrc`, `isSafeLinkUrl`) and theme values (colors, font stacks) before they reach markup or CSS.
+- Templates must use only theme CSS variables, never literal colors or fonts.
 
 ## Rules for changes
 

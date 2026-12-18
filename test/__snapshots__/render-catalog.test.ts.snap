@@ -1,0 +1,148 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderCatalogHtml > matches the HTML snapshot for the sample catalog 1`] = `
+"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring Collection 2027</title>
+<style>
+:root {
+  --color-primary: #23424a;
+  --color-secondary: #4a6785;
+  --color-accent: #d98e3f;
+  --color-background: #ffffff;
+  --color-surface: #f4f6f9;
+  --color-text: #1c2430;
+  --color-muted-text: #566173;
+  --color-on-primary: #ffffff;
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+@page { size: letter; margin: 0; }
+:root { --page-width: 8.5in; --page-height: 11in; --page-padding: 0.6in; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #e9ecf1; color: var(--color-text); font-family: var(--font-body); font-size: 11pt; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-heading); color: var(--color-primary); line-height: 1.2; margin: 0; }
+p { margin: 0 0 0.6em; }
+a { color: var(--color-secondary); }
+img { max-width: 100%; }
+
+.catalog { padding: 24px 0; }
+.page { position: relative; width: var(--page-width); height: var(--page-height); margin: 0 auto 24px; padding: var(--page-padding); padding-bottom: calc(var(--page-padding) + 0.3in); background: var(--color-background); overflow: hidden; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18); break-after: page; break-inside: avoid; display: flex; flex-direction: column; gap: 0.25in; }
+.page__footer { position: absolute; left: var(--page-padding); right: var(--page-padding); bottom: 0.3in; display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--color-muted-text); border-top: 1px solid var(--color-surface); padding-top: 0.08in; }
+.page--cover .page__footer { display: none; }
+
+.block { break-inside: avoid; margin-bottom: 0.2in; }
+.block h3 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-secondary); margin-bottom: 0.08in; }
+.description { font-size: 11.5pt; }
+.features { margin: 0; padding-left: 1.1em; }
+.features li { margin-bottom: 0.2em; }
+.options { margin: 0; }
+.option { margin-bottom: 0.1in; }
+.option dt { font-weight: 600; }
+.option dd { margin: 0; color: var(--color-muted-text); }
+.option__note { font-size: 9.5pt; margin: 0.15em 0 0; }
+.links { list-style: none; margin: 0; padding: 0; }
+.links li { margin-bottom: 0.1in; }
+.link__url { display: block; font-size: 8.5pt; color: var(--color-muted-text); word-break: break-all; }
+.meta { display: flex; gap: 0.2in; margin: 0.08in 0 0; color: var(--color-muted-text); font-size: 10pt; }
+.meta__price { color: var(--color-primary); font-weight: 700; font-size: 13pt; }
+div.image-placeholder { display: flex; align-items: center; justify-content: center; background: var(--color-surface); color: var(--color-muted-text); font-size: 10pt; min-height: 1.5in; }
+
+.page--cover { padding: 0; gap: 0; background: var(--color-primary); color: var(--color-on-primary); justify-content: space-between; }
+.cover__band { padding: 0.8in var(--page-padding) 0; display: flex; align-items: center; gap: 0.2in; }
+.cover__logo { max-height: 0.9in; max-width: 2.2in; object-fit: contain; }
+.cover__brand { margin: 0; font-size: 14pt; letter-spacing: 0.12em; text-transform: uppercase; }
+.cover__body { padding: 0 var(--page-padding); border-left: 0.12in solid var(--color-accent); margin-left: var(--page-padding); }
+.page--cover h1 { color: var(--color-on-primary); font-size: 40pt; }
+.cover__subtitle { font-size: 16pt; margin-top: 0.2in; opacity: 0.92; }
+.cover__foot { padding: 0 var(--page-padding) 0.8in; font-size: 12pt; }
+
+.page--product-hero .hero__image { height: 4.6in; flex: none; background: var(--color-surface); }
+.hero__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.page--product-hero h2 { font-size: 24pt; }
+.hero__details { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.3in; align-items: start; }
+
+.detail__header { border-bottom: 3px solid var(--color-accent); padding-bottom: 0.12in; }
+.page--product-detail h2 { font-size: 24pt; }
+.detail__columns { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0.3in; flex: 1; min-height: 0; }
+.detail__gallery { display: flex; flex-direction: column; gap: 0.15in; }
+.detail__img { width: 100%; flex: 1; min-height: 0; object-fit: cover; background: var(--color-surface); }
+
+.grid__title { font-size: 22pt; border-bottom: 3px solid var(--color-accent); padding-bottom: 0.12in; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25in; }
+.card { break-inside: avoid; }
+.card__img { width: 100%; height: 2.2in; object-fit: cover; display: block; background: var(--color-surface); margin-bottom: 0.1in; }
+.card h3 { font-size: 13pt; }
+.card .description { font-size: 10pt; }
+
+.contact__body { margin: auto 0; border-left: 0.12in solid var(--color-accent); padding-left: 0.3in; }
+.page--contact h2 { font-size: 26pt; margin-bottom: 0.15in; }
+.contact__brand { font-size: 16pt; font-weight: 600; }
+.contact__tagline { color: var(--color-muted-text); }
+.contact__list { list-style: none; padding: 0; margin: 0.2in 0 0; }
+.contact__list li { margin-bottom: 0.08in; }
+
+@media print {
+  body { background: none; }
+  .catalog { padding: 0; }
+  .page { margin: 0; box-shadow: none; }
+  .page:last-child { break-after: auto; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main class="catalog catalog--letter">
+<section class="page page--cover" data-page="1">
+<div class="cover__band"><img class="cover__logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%2080%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%2228%22%20fill%3D%22%23c8963e%22%2F%3E%3Ctext%20x%3D%2284%22%20y%3D%2250%22%20font-family%3D%22Georgia%22%20font-size%3D%2230%22%20fill%3D%22%23ffffff%22%3ENorthwind%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Northwind Studio logo"><p class="cover__brand">Northwind Studio</p></div>
+<div class="cover__body"><h1 class="cover__title">Spring Collection 2027</h1><p class="cover__subtitle">Hand-finished home goods for wholesale partners</p></div>
+<div class="cover__foot"><p class="cover__tagline">Made slowly. Made to last.</p></div>
+<footer class="page__footer"><span>Northwind Studio</span><span>Page 1</span></footer>
+</section>
+<section class="page page--product-grid" data-page="2">
+<h2 class="grid__title">The collection</h2><div class="grid"><article class="card"><img class="card__img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232f6f73%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231d3f47%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%22290%22%20y%3D%22170%22%20width%3D%22180%22%20height%3D%22220%22%20rx%3D%2216%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Cpath%20d%3D%22M470%20220%20h40%20a40%2040%200%200%201%200%2090%20h-40%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2222%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="White stoneware mug on a teal background">
+<h3>Harbor Stoneware Mug</h3><p class="meta"><span class="meta__price">$18.00</span><span class="meta__sku">SKU NW-MUG-01</span></p><p class="description">A hefty 12 oz mug thrown in small batches and finished with a reactive glaze, so no two are exactly alike. Dishwasher and microwave safe.</p></article><article class="card"><img class="card__img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23b4672d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236b3a1a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M330%20180%20h140%20l50%20150%20h-240%20z%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22392%22%20y%3D%22330%22%20width%3D%2216%22%20height%3D%22110%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22330%22%20y%3D%22440%22%20width%3D%22140%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="Table lamp with linen shade">
+<h3>Lumen Table Lamp</h3><p class="meta"><span class="meta__price">$96.00</span><span class="meta__sku">SKU NW-LMP-04</span></p><p class="description">A softly diffused ash-wood lamp with a linen shade. Warm 2700K light and a touch dimmer make it a natural fit for hospitality and retail displays.</p></article><article class="card"><img class="card__img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234e5d78%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2327304a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%22310%22%20y%3D%22150%22%20width%3D%22180%22%20height%3D%22150%22%20rx%3D%2214%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22290%22%20y%3D%22300%22%20width%3D%22220%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22310%22%20y%3D%22340%22%20width%3D%2216%22%20height%3D%22110%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22474%22%20y%3D%22340%22%20width%3D%2216%22%20height%3D%22110%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="Oak side chair in profile">
+<h3>Ridge Side Chair</h3><p class="meta"><span class="meta__price">$210.00</span><span class="meta__sku">SKU NW-CHR-07</span></p><p class="description">A stackable oak side chair with a contoured seat, built for cafés and dining rooms that see heavy daily use.</p></article><article class="card"><div class="card__img image-placeholder" role="img" aria-label="Image coming soon"><span>Image coming soon</span></div>
+<h3>Tide Serving Tray</h3><p class="meta"><span class="meta__price">$42.00</span></p><p class="description">A shallow birch serving tray with cut-out handles.</p></article></div>
+<footer class="page__footer"><span>Northwind Studio</span><span>Page 2</span></footer>
+</section>
+<section class="page page--product-hero" data-page="3">
+<div class="hero__image"><img class="hero__img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232f6f73%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231d3f47%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%22290%22%20y%3D%22170%22%20width%3D%22180%22%20height%3D%22220%22%20rx%3D%2216%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Cpath%20d%3D%22M470%20220%20h40%20a40%2040%200%200%201%200%2090%20h-40%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2222%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="White stoneware mug on a teal background"></div>
+<div class="hero__text">
+<header><h2>Harbor Stoneware Mug</h2><p class="meta"><span class="meta__price">$18.00</span><span class="meta__sku">SKU NW-MUG-01</span></p></header>
+<p class="description">A hefty 12 oz mug thrown in small batches and finished with a reactive glaze, so no two are exactly alike. Dishwasher and microwave safe.</p>
+</div>
+<div class="hero__details"><section class="block"><h3>Features</h3><ul class="features"><li>12 oz capacity</li><li>Reactive glaze, unique per piece</li><li>Dishwasher and microwave safe</li><li>Lead-free materials</li></ul></section><section class="block"><h3>Customization options</h3><dl class="options"><div class="option"><dt>Glaze</dt><dd>Sea glass · Oatmeal · Charcoal</dd></div><div class="option"><dt>Engraving</dt><dd>None · Initials · Logo<p class="option__note">Logo engraving requires a minimum order of 48.</p></dd></div></dl></section><section class="block"><h3>Where to buy</h3><ul class="links"><li><a href="https://northwind.example/wholesale/harbor-mug">Order wholesale</a> <span class="link__url">https://northwind.example/wholesale/harbor-mug</span></li></ul></section></div>
+<footer class="page__footer"><span>Northwind Studio</span><span>Page 3</span></footer>
+</section>
+<section class="page page--product-detail" data-page="4">
+<header class="detail__header"><h2>Lumen Table Lamp</h2><p class="meta"><span class="meta__price">$96.00</span><span class="meta__sku">SKU NW-LMP-04</span></p></header>
+<div class="detail__columns">
+<div class="detail__text"><p class="description">A softly diffused ash-wood lamp with a linen shade. Warm 2700K light and a touch dimmer make it a natural fit for hospitality and retail displays.</p><section class="block"><h3>Features</h3><ul class="features"><li>Solid ash base</li><li>Linen shade</li><li>Touch dimmer, 3 levels</li><li>E26 bulb included</li></ul></section><section class="block"><h3>Customization options</h3><dl class="options"><div class="option"><dt>Shade color</dt><dd>Natural · Slate · Terracotta</dd></div><div class="option"><dt>Cord</dt><dd>Black fabric · White fabric</dd></div></dl></section><section class="block"><h3>Where to buy</h3><ul class="links"><li><a href="https://northwind.example/lumen-lamp">View product page</a> <span class="link__url">https://northwind.example/lumen-lamp</span></li><li><a href="mailto:wholesale@northwind.example">Request a sample</a> <span class="link__url">mailto:wholesale@northwind.example</span></li></ul></section></div>
+<div class="detail__gallery"><img class="detail__img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23b4672d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236b3a1a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M330%20180%20h140%20l50%20150%20h-240%20z%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22392%22%20y%3D%22330%22%20width%3D%2216%22%20height%3D%22110%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22330%22%20y%3D%22440%22%20width%3D%22140%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="Table lamp with linen shade"><img class="detail__img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238c4f22%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234a2a14%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M330%20180%20h140%20l50%20150%20h-240%20z%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22392%22%20y%3D%22330%22%20width%3D%2216%22%20height%3D%22110%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22330%22%20y%3D%22440%22%20width%3D%22140%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="Close-up of the lamp base"></div>
+</div>
+<footer class="page__footer"><span>Northwind Studio</span><span>Page 4</span></footer>
+</section>
+<section class="page page--product-hero" data-page="5">
+<div class="hero__image"><img class="hero__img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234e5d78%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2327304a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22800%22%20height%3D%22600%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%22310%22%20y%3D%22150%22%20width%3D%22180%22%20height%3D%22150%22%20rx%3D%2214%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22290%22%20y%3D%22300%22%20width%3D%22220%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22310%22%20y%3D%22340%22%20width%3D%2216%22%20height%3D%22110%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%22474%22%20y%3D%22340%22%20width%3D%2216%22%20height%3D%22110%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="Oak side chair in profile"></div>
+<div class="hero__text">
+<header><h2>Ridge Side Chair</h2><p class="meta"><span class="meta__price">$210.00</span><span class="meta__sku">SKU NW-CHR-07</span></p></header>
+<p class="description">A stackable oak side chair with a contoured seat, built for cafés and dining rooms that see heavy daily use.</p>
+</div>
+<div class="hero__details"><section class="block"><h3>Features</h3><ul class="features"><li>Solid oak frame</li><li>Stacks up to 4 high</li><li>300 lb rated</li></ul></section><section class="block"><h3>Customization options</h3><dl class="options"><div class="option"><dt>Finish</dt><dd>Natural oil · Walnut stain · Black</dd></div></dl></section></div>
+<footer class="page__footer"><span>Northwind Studio</span><span>Page 5</span></footer>
+</section>
+<section class="page page--contact" data-page="6">
+<div class="contact__body"><h2>Contact</h2><p class="contact__brand">Northwind Studio</p><p class="contact__tagline">Made slowly. Made to last.</p><ul class="contact__list"><li><a href="mailto:wholesale@northwind.example">wholesale@northwind.example</a></li><li>+1 (555) 010-2030</li><li><a href="https://northwind.example">https://northwind.example</a></li><li>12 Harbor Street, Portland, OR 97201</li></ul></div>
+<footer class="page__footer"><span>Northwind Studio</span><span>Page 6</span></footer>
+</section>
+</main>
+</body>
+</html>
+"
+`;
