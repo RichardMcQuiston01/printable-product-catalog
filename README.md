@@ -11,7 +11,7 @@
 
 ## Overview
 
-NPM package for generating a printable product catalog.  The package allows for configuring brand elements like color palette, font selection(s), and brand logo.  Users can select from different templates for a given page, which lays out where text and image elements are placed.  Once completed, the package allows for export into PDF and/or zipped HTML formats.
+NPM package for generating a printable product catalog. The package allows for configuring brand elements like color palette, font selection(s), and brand logo. Users can select from different templates for a given page, which lays out where text and image elements are placed. Once completed, the package allows for export into PDF and/or zipped HTML formats.
 
 [Back to Top](#table-of-contents)
 
@@ -19,11 +19,38 @@ NPM package for generating a printable product catalog.  The package allows for 
 
 ### Prerequisites
 
+- Node.js 20 or newer
+- Optional, for PDF export only: [Playwright](https://playwright.dev/) or [Puppeteer](https://pptr.dev/)
+
 ### Installation
+
+```bash
+npm install @richardmcquiston01/create-printable-catalog
+```
 
 ### Usage
 
+The package is under active development and has no catalog features yet. See the [roadmap](ROADMAP.md) for what is planned. Your project owns and saves the catalog data; this package only formats and exports it.
+
+The public API returns `Result` values that you check:
+
+```ts
+import { ok, type Result } from '@richardmcquiston01/create-printable-catalog';
+
+const result: Result<number> = ok(42);
+if (result.ok) console.log(result.value);
+```
+
 ### Examples
+
+Coming in a later phase.
+
+### Development
+
+```bash
+npm install
+npm run check   # format check, lint, typecheck, test, build
+```
 
 [Back to Top](#table-of-contents)
 
