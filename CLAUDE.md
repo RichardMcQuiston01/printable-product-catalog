@@ -1,0 +1,112 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository. See [ROADMAP.md](ROADMAP.md) for planned work and [README.md](README.md) for the public description.
+
+## Project
+
+`@richardmcquiston01/create-printable-catalog` is an NPM package that turns product data into a professional, client-ready product catalog.
+
+The catalog must work three ways from the same source:
+
+1. **Printed** (PDF / browser print, paged, print-safe CSS)
+2. **Linked** from a website (a standalone PDF or HTML file)
+3. **Deployed** as a website (static HTML bundle, zipped or as a folder)
+
+Each product can show images, description, features, and customization options. Products can optionally carry links and/or QR codes to where they are sold.
+
+## Core principles
+
+- **Library first.** The package is embedded in other projects. No servers, no CLI-only flows, no global state. A CLI may wrap the API later, never the reverse.
+- **The caller owns the data.** The package never persists, fetches, or stores catalog data. Callers pass in plain JSON-serializable objects and receive strings, buffers, or files back. Saving is the caller's job.
+- **One source, many outputs.** Render once to a single HTML document model. PDF and static-site exports are derived from it, so they cannot drift apart.
+- **Framework-agnostic core.** The core must run in plain Node and not depend on React, Next.js, or Vite. Framework helpers (for example a React preview component) live in separate entry points.
+- **Heavy dependencies are optional.** The PDF engine (Playwright or Puppeteer) is an optional peer dependency, loaded lazily. HTML-only users must not install a browser.
+- **Fail soft.** Functions return a value the caller checks (a `Result`-style object: `{ ok: true, value }` or `{ ok: false, error }`) instead of throwing across the public API. A bad product or missing image produces a warning and a placeholder where possible, not a failed build.
+
+## Architecture (target)
+
+```
+src/
+  index.ts            Public API (named exports only)
+  schema/             Types + runtime validation for Catalog, Product, Brand, Template config
+  theme/              Brand tokens: palette, fonts, logo -> CSS custom properties
+  templates/          Page templates: pure functions (data, theme) -> HTML string
+  render/             Compose pages into one HTML document + print CSS (@page, breaks)
+  assets/             Image resolution, inlining (data URIs), font embedding, QR generation
+  export/
+    html.ts           Single-file HTML and static-site folder
+    zip.ts            Zipped static site
+    pdf.ts            PDF via optional headless browser
+  validate/           Data validation + helpful, descriptive error messages
+test/                 Vitest unit + snapshot tests
+examples/             Minimal sample catalogs used by tests and the demo
+```
+
+Keep this layout as the code is built; update this section when it changes.
+
+### Key concepts
+
+- **Catalog** → brand, cover, optional sections/categories, products, back page.
+- **Product** → id, name, description, images, features, customization options, optional links and QR targets, optional price/SKU.
+- **Template** → decides where text and images go on a page. Templates are registered by id (`cover`, `product-hero`, `product-grid`, `product-detail`, `contact`, …). Custom templates can be registered by the caller.
+- **Theme** → color palette, font selection(s), logo. Becomes CSS variables; templates never hardcode colors or fonts.
+
+## Tech stack
+
+- TypeScript (strict), ESM first with a CJS build, shipped with `.d.ts` files.
+- Build: `tsup`. Test: `vitest`. Lint/format: Prettier (see `.prettierrc.json`) plus ESLint.
+- Runtime dependencies are minimal and justified. Likely: `qrcode` (QR), `zod` (validation), `fflate` or `archiver` (zip).
+- Optional peers: `playwright` or `puppeteer` (PDF).
+- Print layout uses CSS Paged Media (`@page`, `break-inside`, bleed/margins); do not rely on screen-only layout.
+- Demo is a separate concern (GitHub Pages or a separate repo on Vercel). Keep demo code out of the published package (`files` allow-list in `package.json`).
+
+## Code style
+
+- Follow the Google TypeScript Style Guide. Omit trivially inferred types; annotate exported APIs.
+- Named exports only; no default exports.
+- Descriptive names, camelCase in TypeScript. Files in kebab-case.
+- Functions return a value the caller checks. Error messages are descriptive: say what was wrong, which field or product, and how to fix it.
+- Catch errors, then continue if possible (warn and use a fallback) or exit gracefully.
+- No `any`. Prefer small pure functions; keep I/O at the edges (`assets/`, `export/`).
+- Comments explain why, not what.
+- Any JSON data shape that ships with the package (for example example catalogs) uses JSON, not XML or SOAP.
+
+## Output quality bar
+
+The output is shown to potential clients, so visual quality is a feature, not polish:
+
+- Images: preserve aspect ratio, `object-fit`, sensible fallbacks, no stretched or pixelated output. Support resolution hints for print (≥ 150 DPI target).
+- Typography: embed or reliably load fonts so PDF and HTML match.
+- Print: correct page size (Letter and A4), margins, no orphaned headings, no products split across pages when avoidable.
+- Accessibility: alt text, sufficient contrast, semantic HTML, and logical reading order in the HTML export.
+- QR codes: vector (SVG) output, quiet zone preserved, enough contrast to scan when printed.
+
+## Commands (once scaffolded)
+
+```bash
+npm install
+npm run build        # tsup
+npm test             # vitest
+npm run lint
+npm run format       # prettier --write
+```
+
+Do not invent scripts that do not exist yet; check `package.json` first.
+
+## Git workflow
+
+Follow `.claude/skills/git-workflow/SKILL.md`:
+
+- Branches: `main` (live), `dev`, optional `staging`. Work on `feature/<name>` or `hotfix/<name>`.
+- Conventional Commits, summary ≤ 50 characters, body explains why.
+- Merge PRs with a merge commit; do not squash or rebase; do not delete branches.
+- When running as a cloud session, develop on the branch the session assigns.
+
+## Rules for changes
+
+- Keep the public API small and stable; anything exported is a commitment. Mark experimental exports clearly.
+- Add or update tests with every behavior change. Use snapshot tests for template HTML and a visual check for PDFs.
+- Update `CHANGELOG.md` for user-visible changes and tick items in `ROADMAP.md` when completed.
+- Never commit secrets, `.env` files, or customer data. Sample data uses fictional products and licensed or generated images only.
+- Preserve the README's donation block and license/copyright sections.
+- Publishing follows the npm-registry conventions (semver, `files` allow-list, provenance). Do not publish without being asked.
