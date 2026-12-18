@@ -15,10 +15,10 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 
 ## Phase 0: Foundation
 
-- [ ] Scaffold package: `package.json` (name, `exports`, `files`, `engines`), strict `tsconfig`, `tsup` ESM + CJS build with `.d.ts`.
-- [ ] Vitest, ESLint, Prettier wired up; CI workflow on pull requests (build, lint, test).
-- [ ] Fill in README sections: Prerequisites, Installation, Usage, Examples.
-- [ ] Decide and document supported Node versions and browsers for the HTML output.
+- [x] Scaffold package: `package.json` (name, `exports`, `files`, `engines`), strict `tsconfig`, `tsup` ESM + CJS build with `.d.ts`.
+- [x] Vitest, ESLint, Prettier wired up; CI workflow on pull requests (build, lint, test).
+- [x] Fill in README sections: Prerequisites, Installation, Usage, Examples.
+- [ ] Decide and document supported browsers for the HTML output (Node 20+ is documented).
 
 ## Phase 1: Data model and rendering core (MVP)
 
