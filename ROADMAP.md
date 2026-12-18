@@ -1,1 +1,94 @@
-# ROADAP
+# Roadmap
+
+Plan for `@richardmcquiston01/create-printable-catalog`. Items are ordered by priority within each phase. Check items off as they ship and record them in [CHANGELOG.md](CHANGELOG.md).
+
+## Vision
+
+A drop-in NPM package that turns product data into a professional catalog to show potential clients. The same catalog can be printed, linked from a website, or deployed as a website. Each product can show images, features, customization options, and a description, plus optional purchase links and QR codes. The host project supplies and saves the data; this package only formats and exports it.
+
+## Non-goals
+
+- Storing, syncing, or editing catalog data (the caller owns persistence).
+- A hosted service, database, or CMS.
+- A full visual page designer (templates and theme tokens cover the need).
+- E-commerce checkout or inventory.
+
+## Phase 0: Foundation
+
+- [ ] Scaffold package: `package.json` (name, `exports`, `files`, `engines`), strict `tsconfig`, `tsup` ESM + CJS build with `.d.ts`.
+- [ ] Vitest, ESLint, Prettier wired up; CI workflow on pull requests (build, lint, test).
+- [ ] Fill in README sections: Prerequisites, Installation, Usage, Examples.
+- [ ] Decide and document supported Node versions and browsers for the HTML output.
+
+## Phase 1: Data model and rendering core (MVP)
+
+- [ ] Define `Catalog`, `Product`, `Brand`, `Theme`, and `TemplateConfig` types, with runtime validation and descriptive error messages.
+- [ ] Product fields: id, name, description, images (with alt text), features, customization options (name plus choices), optional SKU and price, optional links, optional QR targets.
+- [ ] Theme system: color palette, font selection(s), logo → CSS custom properties.
+- [ ] Template registry with first templates: cover, product page (hero image), product grid, product detail, contact/back page.
+- [ ] `renderCatalogHtml(catalog, options)` returns a complete, self-contained HTML document that prints correctly.
+- [ ] Print CSS: Letter and A4, margins, page breaks, no split product blocks, print-safe colors.
+- [ ] Result-style return values (`{ ok, value | error }`) with warnings for non-fatal problems (missing image, long text).
+- [ ] Sample catalog in `examples/` with fictional products.
+
+**Done when:** one function call turns a JSON catalog into an HTML file that looks professional on screen and in the browser's print preview.
+
+## Phase 2: Exports
+
+- [ ] Single-file HTML export (images and fonts inlined).
+- [ ] Static-site export: folder with `index.html`, assets, and optional per-product pages.
+- [ ] Zipped static-site export (`Buffer`/`Uint8Array` returned; the caller saves it).
+- [ ] PDF export via optional peer dependency (Playwright or Puppeteer), lazy-loaded, with a clear error if it is not installed.
+- [ ] Output targets for a website: relative asset paths, configurable `baseUrl`, and a link-friendly standalone PDF.
+- [ ] Image handling: remote URLs, local paths, buffers, and data URIs; inlining and size/quality controls.
+
+**Done when:** the same catalog exports to PDF, single-file HTML, and a zipped site that can be deployed unchanged.
+
+## Phase 3: Links and QR codes
+
+- [ ] Per-product "Where to buy" links (label + URL), shown in HTML as buttons and in print as readable text.
+- [ ] QR code generation (SVG) per link, with configurable size, error correction, and colors that match the theme.
+- [ ] Catalog-level QR/link (for example the live online version of the catalog) on the cover or back page.
+- [ ] Optional UTM parameter appending for tracking links.
+
+## Phase 4: Templates and design quality
+
+- [ ] More page templates: section divider, two-column feature page, comparison table, gallery, customization options page, table of contents.
+- [ ] Multiple built-in themes and ready-to-use font pairings; Google Fonts and local font files supported.
+- [ ] Per-page template selection and per-product overrides.
+- [ ] Custom template API so callers can register their own templates, with documented contract and types.
+- [ ] Automatic table of contents and page numbers; running headers and footers.
+- [ ] Visual regression tests (rendered PDF/screenshot comparison).
+- [ ] Accessibility pass: alt text, contrast checks, semantic structure, reading order.
+
+## Phase 5: Integration experience
+
+- [ ] Framework-neutral preview helper (returns HTML for an iframe) and optional React component entry point.
+- [ ] Integration guides: plain Node script, Next.js route handler, Vite single-page app.
+- [ ] Optional CLI wrapper: `create-printable-catalog build catalog.json --pdf --zip`.
+- [ ] JSON Schema published for editor autocomplete and validation of catalog files.
+- [ ] Localization-ready labels (for example "Features", "Options", "Scan to order") and RTL support.
+- [ ] Optional price/currency formatting with `Intl`.
+
+## Phase 6: Demo and launch
+
+- [ ] Demo site (GitHub Pages, or a separate repo deployed to Vercel) showing theme switching, template selection, live preview, and export buttons.
+- [ ] Demo uses only fictional products and freely licensed or generated images.
+- [ ] Documentation site or expanded README: API reference, theming guide, template authoring guide, export recipes.
+- [ ] Add the standard donation block to the demo.
+- [ ] 1.0.0 release: API review, changelog, npm publish with provenance, tagged GitHub release.
+
+## Later ideas
+
+- Page-level layout editor hooks for host apps that want drag-and-drop on top of this package.
+- Export to EPUB or print-vendor presets (bleed and crop marks, CMYK-friendly output).
+- Bulk import helpers (CSV/Excel → `Catalog` mapping), kept in a separate entry point.
+- Multi-catalog bundles and versioned/seasonal catalog variants.
+- Optional analytics hooks for the deployed HTML version.
+
+## Open questions
+
+- Which PDF engine is the default: Playwright (bundled browser management) or Puppeteer? Or support both behind one adapter?
+- Zod for validation (larger, ergonomic) versus a small hand-written validator (smaller bundle)?
+- Should the demo live in this repo (`/demo`, excluded from the package) or its own repo on Vercel?
+- Minimum print target: Letter and A4 only, or also tabloid/A3 and custom sizes?
