@@ -1,4 +1,4 @@
-# Project Title
+# @richardmcquiston01/create-printable-catalog
 
 - Author: [Richard McQuiston](mailto:richard.mcquiston01@gmail.com)
 - Website: https://richardmcquiston.com/
@@ -10,6 +10,8 @@
 | [Overview](#overview) | [Getting Started](#getting-started) | [Buy Me a Coffee](#buy-me-a-coffee) | [License](#license) | [Copyright](#copyright) |
 
 ## Overview
+
+NPM package for generating a printable product catalog.  The package allows for configuring brand elements like color palette, font selection(s), and brand logo.  Users can select from different templates for a given page, which lays out where text and image elements are placed.  Once completed, the package allows for export into PDF and/or zipped HTML formats.
 
 [Back to Top](#table-of-contents)
 
