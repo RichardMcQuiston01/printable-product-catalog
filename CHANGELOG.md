@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Exports: `exportSingleFileHtml` (images and fonts inlined), `exportStaticSite` (`index.html`, hashed assets, optional per-product pages, optional `baseUrl`), `exportZip` (reproducible zip bytes), and `exportPdf` (Playwright or Puppeteer, loaded only when used).
+- Asset loading from data URIs, in-memory buffers (`assets`), local files confined to `baseDir`, and http(s) URLs, with content-based type detection and a `maxAssetBytes` limit.
+- Font embedding through `fontFaces`, usable in `renderCatalogHtml` (URLs) and in exports (files are read and embedded for you).
+- `productHref` render option, which links product names in grid pages to product pages.
+- `examples/build-sample.mjs` (`npm run example`) writes every export of the sample catalog to `examples/out/`.
+- Runtime dependency `fflate` (zip); optional peers `playwright` and `puppeteer`.
 - Data model types (`Catalog`, `Product`, `Brand`, `Theme`, `PageSpec`, `PageTemplate`) and `validateCatalog`, which returns a normalized copy, warnings for recoverable problems, and every fatal problem with its field path.
 - Theme system: `defaultTheme`, `resolveTheme`, `themeToCss` (palette and fonts become CSS custom properties; unsafe values are rejected).
 - Built-in templates: `cover`, `product-hero`, `product-detail`, `product-grid`, `contact`, plus custom templates through `options.templates`.

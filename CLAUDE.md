@@ -21,6 +21,7 @@ Each product can show images, description, features, and customization options. 
 - **One source, many outputs.** Render once to a single HTML document model. PDF and static-site exports are derived from it, so they cannot drift apart.
 - **Framework-agnostic core.** The core must run in plain Node and not depend on React, Next.js, or Vite. Framework helpers (for example a React preview component) live in separate entry points.
 - **Heavy dependencies are optional.** The PDF engine (Playwright or Puppeteer) is an optional peer dependency, loaded lazily. HTML-only users must not install a browser.
+- **Exports return data, not files.** Export functions return strings, bytes, or a list of files. They never write to disk; the caller does. Node-only modules (`node:fs`, `node:module`) are imported lazily inside the functions that need them so `renderCatalogHtml` stays environment-neutral.
 - **Fail soft.** Functions return a value the caller checks (a `Result`-style object: `{ ok: true, value }` or `{ ok: false, error }`) instead of throwing across the public API. A bad product or missing image produces a warning and a placeholder where possible, not a failed build.
 
 ## Architecture (target)
@@ -32,11 +33,13 @@ src/
   theme/              Brand tokens: palette, fonts, logo -> CSS custom properties
   templates/          Page templates: pure functions (data, theme) -> HTML string
   render/             Compose pages into one HTML document + print CSS (@page, breaks)
-  assets/             Image resolution, inlining (data URIs), font embedding, QR generation
+  assets/             sniff (type from bytes), resolve-asset (data/memory/file/http), prepare-assets
   export/
-    html.ts           Single-file HTML and static-site folder
-    zip.ts            Zipped static site
-    pdf.ts            PDF via optional headless browser
+    options.ts        Shared export options
+    single-file.ts    One HTML file with images and fonts inlined
+    static-site.ts    index.html + hashed assets + optional product pages (returns files, writes nothing)
+    zip.ts            Zipped static site (fflate)
+    pdf.ts            PDF via optional Playwright/Puppeteer, loaded lazily
   validate/           Hand-written validation + descriptive, path-based error messages
   utils/              HTML escaping and URL safety checks
 test/                 Vitest unit + snapshot tests
@@ -56,7 +59,7 @@ Keep this layout as the code is built; update this section when it changes.
 
 - TypeScript (strict), ESM first with a CJS build, shipped with `.d.ts` files.
 - Build: `tsup`. Test: `vitest`. Lint/format: Prettier (see `.prettierrc.json`) plus ESLint.
-- Runtime dependencies are minimal and justified. Currently none. Likely later: `qrcode` (QR), `fflate` or `archiver` (zip). Validation is hand-written.
+- Runtime dependencies are minimal and justified. `fflate` (zip). Likely later: `qrcode` (QR). Validation is hand-written.
 - Optional peers: `playwright` or `puppeteer` (PDF).
 - Print layout uses CSS Paged Media (`@page`, `break-inside`, bleed/margins); do not rely on screen-only layout.
 - Demo is a separate concern (GitHub Pages or a separate repo on Vercel). Keep demo code out of the published package (`files` allow-list in `package.json`).
@@ -106,6 +109,7 @@ Follow `.claude/skills/git-workflow/SKILL.md`:
 ## Security
 
 - Catalog data is untrusted. Escape every string with `escapeHtml` before putting it in HTML, and validate URLs (`isSafeImageSrc`, `isSafeLinkUrl`) and theme values (colors, font stacks) before they reach markup or CSS.
+- Asset loading is confined: local files must resolve (after symlinks) inside `baseDir`, only http(s) is downloaded, sizes are capped, and file types come from the bytes, never from names or headers. Embedded fonts and font URLs are checked before they enter CSS.
 - Templates must use only theme CSS variables, never literal colors or fonts.
 
 ## Rules for changes
