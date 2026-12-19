@@ -55,7 +55,8 @@
     "example": "npm run build && node examples/build-sample.mjs"
   },
   "dependencies": {
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "qrcode": "^1.5.4"
   },
   "peerDependencies": {
     "playwright": ">=1.40.0",
@@ -72,8 +73,10 @@
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.6",
     "eslint": "^9.0.0",
     "eslint-config-prettier": "^10.0.0",
+    "jsqr": "^1.4.0",
     "prettier": "^3.0.0",
     "tsup": "^8.0.0",
     "typescript": "^5.6.0",

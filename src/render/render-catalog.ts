@@ -7,14 +7,25 @@ import type {
   PageSpec,
   PageTemplate,
   Product,
+  QrOptions,
+  Theme,
   ThemeOverrides,
+  UtmParameters,
 } from '../schema/types.js';
+import { generateQrSvg } from '../qr/qr-svg.js';
 import { builtInTemplates } from '../templates/built-in.js';
+import { isScannablePair } from '../theme/contrast.js';
 import { resolveTheme, themeToCss } from '../theme/theme.js';
 import { escapeHtml } from '../utils/escape.js';
-import { isSafeLinkUrl } from '../utils/url.js';
+import { appendUtm } from '../utils/utm.js';
+import {
+  formatUrlForDisplay,
+  isAbsoluteUrl,
+  isSafeLinkUrl,
+} from '../utils/url.js';
 import { createIssues } from '../validate/issues.js';
 import { validateCatalog } from '../validate/validate-catalog.js';
+import { checkQrOptions, checkUtm } from '../validate/validate-options.js';
 import { validateThemeOverrides } from '../validate/validate-theme.js';
 
 import { fontFacesToCss } from './font-faces.js';
@@ -38,6 +49,10 @@ export interface RenderOptions {
   fontFaces?: FontFaceSpec[];
   /** Makes product names in the grid link to a page per product. */
   productHref?: (productId: string) => string | undefined;
+  /** Size, error correction, and colors for QR codes. */
+  qr?: QrOptions;
+  /** Tracking parameters added to every http(s) link and QR code. */
+  utm?: UtmParameters;
 }
 
 const defaultLabels: Labels = {
@@ -48,7 +63,41 @@ const defaultLabels: Labels = {
   contact: 'Contact',
   page: 'Page',
   noImage: 'Image coming soon',
+  scanToOrder: 'Scan to order',
+  scanToView: 'Scan to view online',
 };
+
+const blackOnWhite = { dark: '#000000', light: '#ffffff' } as const;
+
+/**
+ * Picks QR colors that will scan. Your colors win if they pass the check;
+ * otherwise (or for the theme defaults) the first scannable theme pair is used,
+ * and black on white as a last resort.
+ */
+function resolveQrColors(
+  theme: Theme,
+  qr: QrOptions | undefined,
+  warnings: string[]
+): { dark: string; light: string } {
+  const requested = qr?.dark !== undefined || qr?.light !== undefined;
+  const { primary, text, background } = theme.palette;
+  const candidates = requested
+    ? [{ dark: qr?.dark ?? primary, light: qr?.light ?? background }]
+    : [
+        { dark: primary, light: background },
+        { dark: text, light: background },
+      ];
+  const usable = candidates.find((pair) =>
+    isScannablePair(pair.dark, pair.light)
+  );
+  if (usable !== undefined) return usable;
+  warnings.push(
+    requested
+      ? `QR colors ${candidates[0]?.dark} on ${candidates[0]?.light} may not scan (the code must be clearly darker than its background, with contrast of at least 4:1, as hex or rgb() colors); using black on white.`
+      : 'No theme color pair is dark-on-light enough for QR codes; using black on white. Set options.qr.dark and options.qr.light to override.'
+  );
+  return blackOnWhite;
+}
 
 function defaultPages(catalog: Catalog): PageSpec[] {
   return [
@@ -102,6 +151,35 @@ export function renderCatalogHtml(
   const productsById = new Map<string, Product>(
     catalog.products.map((product) => [product.id, product])
   );
+
+  const optionProblem = checkQrOptions(options.qr) ?? checkUtm(options.utm);
+  if (optionProblem !== undefined) return err(optionProblem, warnings);
+
+  const trackUrl = (url: string): string => appendUtm(url, options.utm);
+  const qrColors = resolveQrColors(theme, options.qr, warnings);
+  const qrCode = (url: string, caption?: string): string => {
+    if (!isAbsoluteUrl(url)) {
+      warnings.push(
+        `A QR code for "${url}" was skipped: a printed code needs a full address starting with https://, mailto:, or tel:.`
+      );
+      return '';
+    }
+    const svg = generateQrSvg(trackUrl(url), {
+      errorCorrection: options.qr?.errorCorrection ?? 'M',
+      sizeMm: options.qr?.sizeMm ?? 24,
+      label: `QR code for ${formatUrlForDisplay(url)}`,
+      ...qrColors,
+    });
+    if (!svg.ok) {
+      warnings.push(svg.error.message);
+      return '';
+    }
+    const figcaption =
+      caption === undefined
+        ? ''
+        : `<figcaption>${escapeHtml(caption)}</figcaption>`;
+    return `<figure class="qr">${svg.value}${figcaption}</figure>`;
+  };
 
   const fontCss = fontFacesToCss(options.fontFaces ?? [], 'options.fontFaces');
   if (!fontCss.ok) return err(fontCss.error, warnings);
@@ -169,6 +247,8 @@ export function renderCatalogHtml(
         theme,
         labels,
         products,
+        trackUrl,
+        qrCode,
         ...(product !== undefined && { product }),
         ...(safeProductHref !== undefined && { productHref: safeProductHref }),
       });
@@ -209,5 +289,5 @@ ${renderedPages.join('\n')}
 </body>
 </html>
 `;
-  return ok(document, warnings);
+  return ok(document, [...new Set(warnings)]);
 }

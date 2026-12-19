@@ -17,5 +17,7 @@ export function pickRenderOptions(options: ExportOptions): RenderOptions {
     ...(options.theme !== undefined && { theme: options.theme }),
     ...(options.templates !== undefined && { templates: options.templates }),
     ...(options.labels !== undefined && { labels: options.labels }),
+    ...(options.qr !== undefined && { qr: options.qr }),
+    ...(options.utm !== undefined && { utm: options.utm }),
   };
 }

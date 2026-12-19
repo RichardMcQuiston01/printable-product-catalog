@@ -40,6 +40,7 @@ src/
     static-site.ts    index.html + hashed assets + optional product pages (returns files, writes nothing)
     zip.ts            Zipped static site (fflate)
     pdf.ts            PDF via optional Playwright/Puppeteer, loaded lazily
+  qr/                 QR codes as SVG (qrcode for the matrix, our own SVG writer)
   validate/           Hand-written validation + descriptive, path-based error messages
   utils/              HTML escaping and URL safety checks
 test/                 Vitest unit + snapshot tests
@@ -59,7 +60,7 @@ Keep this layout as the code is built; update this section when it changes.
 
 - TypeScript (strict), ESM first with a CJS build, shipped with `.d.ts` files.
 - Build: `tsup`. Test: `vitest`. Lint/format: Prettier (see `.prettierrc.json`) plus ESLint.
-- Runtime dependencies are minimal and justified. `fflate` (zip). Likely later: `qrcode` (QR). Validation is hand-written.
+- Runtime dependencies are minimal and justified. `fflate` (zip), `qrcode` (QR matrix). Validation is hand-written.
 - Optional peers: `playwright` or `puppeteer` (PDF).
 - Print layout uses CSS Paged Media (`@page`, `break-inside`, bleed/margins); do not rely on screen-only layout.
 - Demo is a separate concern (GitHub Pages or a separate repo on Vercel). Keep demo code out of the published package (`files` allow-list in `package.json`).
@@ -110,12 +111,13 @@ Follow `.claude/skills/git-workflow/SKILL.md`:
 
 - Catalog data is untrusted. Escape every string with `escapeHtml` before putting it in HTML, and validate URLs (`isSafeImageSrc`, `isSafeLinkUrl`) and theme values (colors, font stacks) before they reach markup or CSS.
 - Asset loading is confined: local files must resolve (after symlinks) inside `baseDir`, only http(s) is downloaded, sizes are capped, and file types come from the bytes, never from names or headers. Embedded fonts and font URLs are checked before they enter CSS.
+- QR colors, UTM values, and sizes are validated before use. A QR code must be dark-on-light with at least 4:1 contrast, and its quiet zone is never removed; only absolute URLs get QR codes.
 - Templates must use only theme CSS variables, never literal colors or fonts.
 
 ## Rules for changes
 
 - Keep the public API small and stable; anything exported is a commitment. Mark experimental exports clearly.
-- Add or update tests with every behavior change. Use snapshot tests for template HTML and a visual check for PDFs.
+- Add or update tests with every behavior change. Use snapshot tests for template HTML and a visual check for PDFs. QR changes must keep the scan round-trip test (`test/qr.test.ts`) passing.
 - Update `CHANGELOG.md` for user-visible changes and tick items in `ROADMAP.md` when completed.
 - Never commit secrets, `.env` files, or customer data. Sample data uses fictional products and licensed or generated images only.
 - Preserve the README's donation block and license/copyright sections.

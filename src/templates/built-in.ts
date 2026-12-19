@@ -1,18 +1,19 @@
 import type { PageTemplate } from '../schema/types.js';
 import { escapeHtml } from '../utils/escape.js';
+import { formatUrlForDisplay } from '../utils/url.js';
 
 import {
   renderCustomizations,
   renderDescription,
   renderFeatures,
   renderImage,
-  renderLinks,
   renderMeta,
+  renderPurchase,
 } from './shared.js';
 
 const cover: PageTemplate = {
-  render({ catalog }) {
-    const { brand } = catalog;
+  render({ catalog, labels, trackUrl, qrCode }) {
+    const { brand, link } = catalog;
     const logo =
       brand.logo === undefined
         ? ''
@@ -25,28 +26,33 @@ const cover: PageTemplate = {
       brand.tagline === undefined
         ? ''
         : `<p class="cover__tagline">${escapeHtml(brand.tagline)}</p>`;
+    const linkHtml =
+      link === undefined
+        ? ''
+        : `<p class="cover__link"><a href="${escapeHtml(trackUrl(link.url))}">${escapeHtml(link.label)}</a> <span class="link__url">${escapeHtml(formatUrlForDisplay(link.url))}</span></p>`;
+    const linkQr = link?.qr === true ? qrCode(link.url, labels.scanToView) : '';
     return `<div class="cover__band">${logo}<p class="cover__brand">${escapeHtml(brand.name)}</p></div>
 <div class="cover__body"><h1 class="cover__title">${escapeHtml(catalog.title)}</h1>${subtitle}</div>
-<div class="cover__foot">${tagline}</div>`;
+<div class="cover__foot"><div class="cover__foot-text">${tagline}${linkHtml}</div>${linkQr}</div>`;
   },
 };
 
 const productHero: PageTemplate = {
   requires: 'product',
-  render({ product, labels }) {
+  render({ product, labels, trackUrl, qrCode }) {
     if (product === undefined) return '';
     return `<div class="hero__image">${renderImage(product.images[0], 'hero__img', labels)}</div>
 <div class="hero__text">
 <header><h2>${escapeHtml(product.name)}</h2>${renderMeta(product, labels)}</header>
 ${renderDescription(product)}
 </div>
-<div class="hero__details">${renderFeatures(product.features, labels)}${renderCustomizations(product.customizations, labels)}${renderLinks(product.links, labels)}</div>`;
+<div class="hero__details">${renderFeatures(product.features, labels)}${renderCustomizations(product.customizations, labels)}${renderPurchase(product, { labels, trackUrl, qrCode })}</div>`;
   },
 };
 
 const productDetail: PageTemplate = {
   requires: 'product',
-  render({ product, labels }) {
+  render({ product, labels, trackUrl, qrCode }) {
     if (product === undefined) return '';
     const gallery = (
       product.images.length > 0 ? product.images.slice(0, 3) : [undefined]
@@ -55,7 +61,7 @@ const productDetail: PageTemplate = {
       .join('');
     return `<header class="detail__header"><h2>${escapeHtml(product.name)}</h2>${renderMeta(product, labels)}</header>
 <div class="detail__columns">
-<div class="detail__text">${renderDescription(product)}${renderFeatures(product.features, labels)}${renderCustomizations(product.customizations, labels)}${renderLinks(product.links, labels)}</div>
+<div class="detail__text">${renderDescription(product)}${renderFeatures(product.features, labels)}${renderCustomizations(product.customizations, labels)}${renderPurchase(product, { labels, trackUrl, qrCode })}</div>
 <div class="detail__gallery">${gallery}</div>
 </div>`;
   },
@@ -84,8 +90,8 @@ const productGrid: PageTemplate = {
 };
 
 const contact: PageTemplate = {
-  render({ catalog, labels }) {
-    const { brand } = catalog;
+  render({ catalog, labels, trackUrl, qrCode }) {
+    const { brand, link } = catalog;
     const { contact: details } = brand;
     const rows: string[] = [];
     if (details?.email !== undefined) {
@@ -106,7 +112,11 @@ const contact: PageTemplate = {
       brand.tagline === undefined
         ? ''
         : `<p class="contact__tagline">${escapeHtml(brand.tagline)}</p>`;
-    return `<div class="contact__body"><h2>${escapeHtml(labels.contact)}</h2><p class="contact__brand">${escapeHtml(brand.name)}</p>${tagline}<ul class="contact__list">${rows.join('')}</ul></div>`;
+    const linkHtml =
+      link === undefined
+        ? ''
+        : `<div class="contact__online"><p><a class="link__button" href="${escapeHtml(trackUrl(link.url))}">${escapeHtml(link.label)}</a> <span class="link__url">${escapeHtml(formatUrlForDisplay(link.url))}</span></p>${link.qr === true ? qrCode(link.url, labels.scanToView) : ''}</div>`;
+    return `<div class="contact__body"><h2>${escapeHtml(labels.contact)}</h2><p class="contact__brand">${escapeHtml(brand.name)}</p>${tagline}<ul class="contact__list">${rows.join('')}</ul>${linkHtml}</div>`;
   },
 };
 

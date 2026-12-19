@@ -16,6 +16,8 @@ export type {
 } from './export/static-site.js';
 export { exportZip } from './export/zip.js';
 export type { AssetSourceOptions } from './assets/resolve-asset.js';
+export { generateQrSvg } from './qr/qr-svg.js';
+export type { QrSvgOptions } from './qr/qr-svg.js';
 export { defaultTheme, resolveTheme, themeToCss } from './theme/theme.js';
 
 export type {
@@ -32,9 +34,12 @@ export type {
   PageTemplate,
   Product,
   ProductLink,
+  QrErrorCorrection,
+  QrOptions,
   TemplateContext,
   Theme,
   ThemeFonts,
   ThemeOverrides,
   ThemePalette,
+  UtmParameters,
 } from './schema/types.js';

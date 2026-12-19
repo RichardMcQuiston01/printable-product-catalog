@@ -30,6 +30,8 @@ export interface CustomizationOption {
 export interface ProductLink {
   label: string;
   url: string;
+  /** Also show a QR code for this link (useful on printed pages). */
+  qr?: boolean;
 }
 
 export interface Product {
@@ -45,7 +47,7 @@ export interface Product {
   /** Display string, already formatted (for example `"$24.00"`). */
   price?: string;
   category?: string;
-  /** URL a QR code will point to. Rendered in a later release. */
+  /** Shows a "Scan to order" QR code that points here, apart from any links. */
   qrTarget?: string;
 }
 
@@ -101,6 +103,8 @@ export interface Catalog {
   products: Product[];
   /** Defaults to: cover, one `product-hero` per product, contact. */
   pages?: PageSpec[];
+  /** Where the live version lives; shown on the cover and contact page. */
+  link?: ProductLink;
 }
 
 /** Text shown by built-in templates. Override to localize. */
@@ -112,6 +116,30 @@ export interface Labels {
   contact: string;
   page: string;
   noImage: string;
+  scanToOrder: string;
+  scanToView: string;
+}
+
+export type QrErrorCorrection = 'L' | 'M' | 'Q' | 'H';
+
+export interface QrOptions {
+  /** Printed width and height in millimetres, 10-80. Defaults to 24. */
+  sizeMm?: number;
+  /** Damage tolerance. Higher levels make denser codes. Defaults to `'M'`. */
+  errorCorrection?: QrErrorCorrection;
+  /** Module color. Defaults to the theme's primary color. */
+  dark?: string;
+  /** Background color. Defaults to the theme's background color. */
+  light?: string;
+}
+
+/** Tracking parameters added to http(s) links and QR codes. Existing `utm_*` values are kept. */
+export interface UtmParameters {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  term?: string;
+  content?: string;
 }
 
 export type PageSize = 'letter' | 'a4';
@@ -141,6 +169,13 @@ export interface TemplateContext {
   products: Product[];
   /** Returns a page URL for a product, when the renderer was given one. */
   productHref?: (productId: string) => string | undefined;
+  /** Adds the configured UTM parameters to a link. Use it for every `href`. */
+  trackUrl: (url: string) => string;
+  /**
+   * Returns a `<figure>` with a QR code for `url` (tracked the same way as
+   * `trackUrl`), or an empty string, with a warning, if one cannot be made.
+   */
+  qrCode: (url: string, caption?: string) => string;
 }
 
 /** A page layout: a pure function from data to HTML for the page body. */

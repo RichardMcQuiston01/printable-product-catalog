@@ -2,6 +2,14 @@ import type { ThemeOverrides } from '../schema/types.js';
 
 import { addError, addWarning, isJsonObject, type Issues } from './issues.js';
 
+/** True for hex colors and rgb()/hsl() values, the only forms allowed in CSS and SVG output. */
+export function isValidColor(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    (hexColor.test(value.trim()) || functionalColor.test(value.trim()))
+  );
+}
+
 const paletteKeys = [
   'primary',
   'secondary',
@@ -14,8 +22,8 @@ const paletteKeys = [
 ] as const;
 const fontKeys = ['heading', 'body'] as const;
 
-const hexColor = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const functionalColor = /^(?:rgb|hsl)a?\([0-9.,%\s/a-z-]+\)$/i;
+export const hexColor = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+export const functionalColor = /^(?:rgb|hsl)a?\([0-9.,%\s/a-z-]+\)$/i;
 // Letters, digits, spaces, commas, quotes and hyphens only, so a font stack
 // can never close a CSS rule or inject markup.
 const fontStack = /^[\w\s,'"-]+$/;

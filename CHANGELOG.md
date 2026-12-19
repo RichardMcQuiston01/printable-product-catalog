@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- QR codes: `generateQrSvg` (SVG with the required 4-module quiet zone, drawn as a single path), `link.qr` for a code beside any product link, `product.qrTarget` for a "Scan to order" code, and the `qr` render option (`sizeMm`, `errorCorrection`, `dark`, `light`). QR colors default to the theme and fall back to a scannable pair when contrast is too low.
+- `catalog.link`: the online version of the catalog, shown on the cover and contact page, with an optional QR code.
+- `utm` render and export option: adds `utm_*` parameters to http(s) links and QR codes without overwriting existing ones. The printed address stays clean.
+- "Where to buy" links render as buttons on screen and as underlined text with the readable address in print.
+- Template context gains `trackUrl` and `qrCode` for custom templates; labels gain `scanToOrder` and `scanToView`.
+- Runtime dependency `qrcode`.
+
+### Changed
+
+- Product hero pages now let the image fill the space left over, so added links and QR codes never push content off the page.
 - Exports: `exportSingleFileHtml` (images and fonts inlined), `exportStaticSite` (`index.html`, hashed assets, optional per-product pages, optional `baseUrl`), `exportZip` (reproducible zip bytes), and `exportPdf` (Playwright or Puppeteer, loaded only when used).
 - Asset loading from data URIs, in-memory buffers (`assets`), local files confined to `baseDir`, and http(s) URLs, with content-based type detection and a `maxAssetBytes` limit.
 - Font embedding through `fontFaces`, usable in `renderCatalogHtml` (URLs) and in exports (files are read and embedded for you).
