@@ -9,6 +9,8 @@ export interface CatalogError {
   message: string;
   /** Path to the offending field, e.g. `products[2].images[0]`. */
   path?: string;
+  /** Every individual problem, when a single call found several. */
+  details?: CatalogError[];
 }
 
 export function ok<T>(value: T, warnings: string[] = []): Result<T, never> {

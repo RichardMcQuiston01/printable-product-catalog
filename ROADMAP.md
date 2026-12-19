@@ -22,14 +22,14 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 
 ## Phase 1: Data model and rendering core (MVP)
 
-- [ ] Define `Catalog`, `Product`, `Brand`, `Theme`, and `TemplateConfig` types, with runtime validation and descriptive error messages.
-- [ ] Product fields: id, name, description, images (with alt text), features, customization options (name plus choices), optional SKU and price, optional links, optional QR targets.
-- [ ] Theme system: color palette, font selection(s), logo → CSS custom properties.
-- [ ] Template registry with first templates: cover, product page (hero image), product grid, product detail, contact/back page.
-- [ ] `renderCatalogHtml(catalog, options)` returns a complete, self-contained HTML document that prints correctly.
-- [ ] Print CSS: Letter and A4, margins, page breaks, no split product blocks, print-safe colors.
-- [ ] Result-style return values (`{ ok, value | error }`) with warnings for non-fatal problems (missing image, long text).
-- [ ] Sample catalog in `examples/` with fictional products.
+- [x] Define `Catalog`, `Product`, `Brand`, `Theme`, and `TemplateConfig` types, with runtime validation and descriptive error messages.
+- [x] Product fields: id, name, description, images (with alt text), features, customization options (name plus choices), optional SKU and price, optional links, optional QR targets.
+- [x] Theme system: color palette, font selection(s), logo → CSS custom properties.
+- [x] Template registry with first templates (passed per call through `options.templates`, no global state): cover, product page (hero image), product grid, product detail, contact/back page.
+- [x] `renderCatalogHtml(catalog, options)` returns a complete, self-contained HTML document that prints correctly.
+- [x] Print CSS: Letter and A4, margins, page breaks, no split product blocks, print-safe colors.
+- [x] Result-style return values (`{ ok, value | error }`) with warnings for non-fatal problems (missing image, bad link, missing alt text). Long-text warnings are still open.
+- [x] Sample catalog in `examples/` with fictional products.
 
 **Done when:** one function call turns a JSON catalog into an HTML file that looks professional on screen and in the browser's print preview.
 
@@ -89,6 +89,6 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 ## Open questions
 
 - Which PDF engine is the default: Playwright (bundled browser management) or Puppeteer? Or support both behind one adapter?
-- Zod for validation (larger, ergonomic) versus a small hand-written validator (smaller bundle)?
+- ~~Zod versus a hand-written validator?~~ Resolved in Phase 1: hand-written, so the package has no runtime dependencies yet. Revisit if the schema grows much larger.
 - Should the demo live in this repo (`/demo`, excluded from the package) or its own repo on Vercel?
 - Minimum print target: Letter and A4 only, or also tabloid/A3 and custom sizes?
