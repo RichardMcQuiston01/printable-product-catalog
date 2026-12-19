@@ -1,8 +1,10 @@
 import { err, ok, type Result } from '../result.js';
-import type { Catalog, FontFaceSpec } from '../schema/types.js';
+import type { Catalog, FontFaceSpec, GoogleFontSpec } from '../schema/types.js';
 import { checkFontFaceFields } from '../render/font-faces.js';
+import { checkGoogleFont } from '../render/google-fonts.js';
 import { validateCatalog } from '../validate/validate-catalog.js';
 
+import { lookupGoogleFontFaces } from './google-fonts.js';
 import {
   resolveAsset,
   type AssetSourceOptions,
@@ -82,14 +84,44 @@ export function mapCatalogImages(
  */
 export async function prepareAssets(
   input: unknown,
-  options: AssetSourceOptions & { fontFaces?: FontFaceSpec[] }
+  options: AssetSourceOptions & {
+    fontFaces?: FontFaceSpec[];
+    googleFonts?: GoogleFontSpec[];
+    googleFontSubsets?: string[];
+  }
 ): Promise<Result<PreparedAssets>> {
   const validated = validateCatalog(input);
   if (!validated.ok) return validated;
   const warnings = [...validated.warnings];
   const catalog = validated.value;
 
-  const faces = options.fontFaces ?? [];
+  const faces = [...(options.fontFaces ?? [])];
+  const googleFonts = options.googleFonts ?? [];
+  for (const [index, font] of googleFonts.entries()) {
+    const problem = checkGoogleFont(font, `options.googleFonts[${index}]`);
+    if (problem !== undefined) return err(problem, warnings);
+  }
+  if (googleFonts.length > 0) {
+    if (options.allowRemote === false) {
+      warnings.push(
+        'Google Fonts were not embedded because "allowRemote" is false; the theme falls back to system fonts.'
+      );
+    } else {
+      const looked = await lookupGoogleFontFaces(googleFonts, {
+        ...(options.googleFontSubsets !== undefined && {
+          subsets: options.googleFontSubsets,
+        }),
+        ...(options.fetchTimeoutMs !== undefined && {
+          timeoutMs: options.fetchTimeoutMs,
+        }),
+      });
+      if (looked.ok) faces.push(...looked.value);
+      else
+        warnings.push(
+          `${looked.error.message} The theme falls back to system fonts.`
+        );
+    }
+  }
   for (const [index, face] of faces.entries()) {
     const problem = checkFontFaceFields(face, `options.fontFaces[${index}]`);
     if (problem !== undefined) return err(problem, warnings);

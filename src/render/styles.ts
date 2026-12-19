@@ -24,7 +24,9 @@ img { max-width: 100%; }
 .catalog { padding: 24px 0; }
 .page { position: relative; width: var(--page-width); height: var(--page-height); margin: 0 auto 24px; padding: var(--page-padding); padding-bottom: calc(var(--page-padding) + 0.3in); background: var(--color-background); overflow: hidden; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18); break-after: page; break-inside: avoid; display: flex; flex-direction: column; gap: 0.25in; }
 .page__footer { position: absolute; left: var(--page-padding); right: var(--page-padding); bottom: 0.3in; display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--color-muted-text); border-top: 1px solid var(--color-surface); padding-top: 0.08in; }
-.page--cover .page__footer { display: none; }
+.page__header { position: absolute; left: var(--page-padding); right: var(--page-padding); top: 0.28in; font-size: 8.5pt; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-text); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 .block { break-inside: avoid; margin-bottom: 0.2in; }
 .block h3 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-secondary); margin-bottom: 0.08in; }

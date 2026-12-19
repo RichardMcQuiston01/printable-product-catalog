@@ -49,6 +49,8 @@ export interface Product {
   category?: string;
   /** Shows a "Scan to order" QR code that points here, apart from any links. */
   qrTarget?: string;
+  /** Template for this product's page when the catalog has no `pages` list. */
+  template?: string;
 }
 
 export interface ThemePalette {
@@ -75,10 +77,37 @@ export interface Theme {
   fonts: ThemeFonts;
 }
 
-/** Any subset of a theme; unspecified values fall back to the default theme. */
+export type ThemePresetName = 'classic' | 'modern' | 'earthy' | 'bold';
+
+export type FontPairingName =
+  'system-serif' | 'system-sans' | 'editorial' | 'modern' | 'warm' | 'literary';
+
+/** A web font family from Google Fonts. */
+export interface GoogleFontSpec {
+  /** Family name as listed on Google Fonts, for example `"Playfair Display"`. */
+  family: string;
+  /** Weights to load: 100-900 in steps of 100. Defaults to `[400, 700]`. */
+  weights?: number[];
+  /** Also load the italic styles. */
+  italic?: boolean;
+}
+
+/**
+ * Any subset of a theme. Layers apply in this order: `preset`, `fontPairing`,
+ * then your own `palette` and `fonts`. Anything left unset keeps its earlier value.
+ */
 export interface ThemeOverrides {
+  preset?: ThemePresetName;
+  /** Sets heading and body fonts. Google pairings still need `googleFonts` or `fontFaces`. */
+  fontPairing?: FontPairingName;
   palette?: Partial<ThemePalette>;
   fonts?: Partial<ThemeFonts>;
+}
+
+/** A heading with text, used by the `feature-columns` template. */
+export interface PageItem {
+  title: string;
+  text?: string;
 }
 
 /** One page of the catalog. */
@@ -90,10 +119,26 @@ export interface PageSpec {
   /** Required by multi-product templates. */
   productIds?: string[];
   title?: string;
+  /** Second line under a title (section dividers) or an intro (feature pages). */
+  subtitle?: string;
+  /** Headings with text for `feature-columns`. */
+  items?: PageItem[];
+  /** Set to `false` to leave this page out of the table of contents. */
+  toc?: boolean;
 }
 
 export type BuiltInTemplateId =
-  'cover' | 'product-hero' | 'product-detail' | 'product-grid' | 'contact';
+  | 'cover'
+  | 'product-hero'
+  | 'product-detail'
+  | 'product-grid'
+  | 'contact'
+  | 'section-divider'
+  | 'feature-columns'
+  | 'comparison-table'
+  | 'gallery'
+  | 'customization-options'
+  | 'table-of-contents';
 
 export interface Catalog {
   title: string;
@@ -101,8 +146,18 @@ export interface Catalog {
   brand: Brand;
   theme?: ThemeOverrides;
   products: Product[];
-  /** Defaults to: cover, one `product-hero` per product, contact. */
+  /**
+   * Defaults to: cover, one page per product, contact. Each product page uses
+   * the product's own `template`, else `productTemplate`, else `product-hero`.
+   */
   pages?: PageSpec[];
+  /** Template for product pages when `pages` is not set. */
+  productTemplate?: string;
+  /**
+   * Adds a table of contents after the cover (more than one page if needed),
+   * unless `pages` already has a `table-of-contents` page.
+   */
+  tableOfContents?: boolean;
   /** Where the live version lives; shown on the cover and contact page. */
   link?: ProductLink;
 }
@@ -118,6 +173,17 @@ export interface Labels {
   noImage: string;
   scanToOrder: string;
   scanToView: string;
+  contents: string;
+  contentsContinued: string;
+  /** Hidden heading for a product grid that has no title. */
+  products: string;
+  price: string;
+  /** Default title of a comparison table. */
+  compare: string;
+  included: string;
+  notIncluded: string;
+  /** Default title of a section divider that has none. */
+  section: string;
 }
 
 export type QrErrorCorrection = 'L' | 'M' | 'Q' | 'H';
@@ -156,6 +222,29 @@ export interface FontFaceSpec {
   /** `"400"`, `"700"`, `"normal"`, `"bold"`, or a range like `"100 900"`. */
   weight?: string;
   style?: 'normal' | 'italic' | 'oblique';
+  /** Limits the face to some characters, such as `"U+0000-00FF"`. */
+  unicodeRange?: string;
+}
+
+/** What shows in the running header and footer of each page. */
+export interface ChromeOptions {
+  /** Defaults to `'none'`. `'section'` shows the latest section divider's title. */
+  header?: 'none' | 'brand' | 'catalog-title' | 'section';
+  /** Left side of the footer. Defaults to `'brand'`. */
+  footer?: 'brand' | 'catalog-title' | 'none';
+  /** Defaults to `true`. */
+  pageNumbers?: boolean;
+}
+
+/** One line of the table of contents. */
+export interface OutlineEntry {
+  title: string;
+  /** 1-based page number, counting the cover. */
+  page: number;
+  /** In-document link, such as `#page-4`. */
+  href: string;
+  /** 1 for sections and pages before the first section, 2 for pages inside a section. */
+  level: 1 | 2;
 }
 
 export interface TemplateContext {
@@ -163,6 +252,14 @@ export interface TemplateContext {
   page: PageSpec;
   theme: Theme;
   labels: Labels;
+  /** 1-based number of this page. */
+  pageNumber: number;
+  /** Title of the latest section divider at or before this page. */
+  section?: string;
+  /** Every table-of-contents line, for the whole catalog. */
+  outline: OutlineEntry[];
+  /** Set on table-of-contents pages: the lines that belong on this page. */
+  outlinePart?: { entries: OutlineEntry[]; index: number; count: number };
   /** Set for templates that declare `requires: 'product'`. */
   product?: Product;
   /** Set for templates that declare `requires: 'products'`. */
@@ -176,11 +273,37 @@ export interface TemplateContext {
    * `trackUrl`), or an empty string, with a warning, if one cannot be made.
    */
   qrCode: (url: string, caption?: string) => string;
+  /** Reports a non-fatal problem to the caller (it appears in `warnings`). */
+  warn: (message: string) => void;
 }
 
-/** A page layout: a pure function from data to HTML for the page body. */
+/** The inputs available when deciding a page's table-of-contents title. */
+export type OutlineInput = Pick<
+  TemplateContext,
+  'catalog' | 'page' | 'labels' | 'product' | 'products'
+>;
+
+/**
+ * A page layout: a pure function from data to HTML for the page body.
+ * Escape every string you insert, use only theme CSS variables for colors and
+ * fonts, and give the page one `<h2>` (the cover uses `<h1>`).
+ */
 export interface PageTemplate {
   /** Which page fields the renderer must resolve before calling `render`. */
   requires?: 'product' | 'products';
   render(context: TemplateContext): string;
+  /**
+   * Extra CSS for this template, added once when it is used. Use theme
+   * variables, and scope selectors to `.page--<template id>`.
+   */
+  css?: string;
+  /** Set to `false` to hide the running header and footer on this page. */
+  chrome?: boolean;
+  /** Marks pages that start a section (their title groups the pages after them). */
+  section?: boolean;
+  /**
+   * Title for the table of contents, or `undefined` to leave the page out.
+   * Defaults to the page's `title`, else the product's name.
+   */
+  outlineTitle?(input: OutlineInput): string | undefined;
 }

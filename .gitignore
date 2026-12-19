@@ -36,3 +36,10 @@ next-env.d.ts
 # build output
 /dist
 examples/out
+
+# visual test output
+test/visual/baselines/*.actual.png
+test/visual/baselines/
+
+# visual test baselines are made on your machine (npm run test:visual:update)
+test/visual/baselines/

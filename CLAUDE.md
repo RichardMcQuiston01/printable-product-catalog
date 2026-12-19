@@ -30,9 +30,9 @@ Each product can show images, description, features, and customization options. 
 src/
   index.ts            Public API (named exports only)
   schema/             Types + runtime validation for Catalog, Product, Brand, Template config
-  theme/              Brand tokens: palette, fonts, logo -> CSS custom properties
-  templates/          Page templates: pure functions (data, theme) -> HTML string
-  render/             Compose pages into one HTML document + print CSS (@page, breaks)
+  theme/              Brand tokens: palette, fonts, logo -> CSS custom properties; presets, font pairings, contrast checks
+  templates/          Page templates: pure functions (data, theme) -> HTML string (one file per newer template; shared.ts has helpers)
+  render/             Compose pages into one HTML document + print CSS (@page, breaks); plan-pages (defaults, contents, numbering), chrome (header/footer), google-fonts (link tags)
   assets/             sniff (type from bytes), resolve-asset (data/memory/file/http), prepare-assets
   export/
     options.ts        Shared export options
@@ -43,7 +43,8 @@ src/
   qr/                 QR codes as SVG (qrcode for the matrix, our own SVG writer)
   validate/           Hand-written validation + descriptive, path-based error messages
   utils/              HTML escaping and URL safety checks
-test/                 Vitest unit + snapshot tests
+test/                 Vitest unit + snapshot tests; test/visual is an opt-in screenshot comparison (baselines are local, gitignored)
+docs/                 Guides shipped in the repo (custom-templates.md)
 examples/             Minimal sample catalogs used by tests and the demo
 ```
 
@@ -53,7 +54,7 @@ Keep this layout as the code is built; update this section when it changes.
 
 - **Catalog** → brand, cover, optional sections/categories, products, back page.
 - **Product** → id, name, description, images, features, customization options, optional links and QR targets, optional price/SKU.
-- **Template** → decides where text and images go on a page. Built-in templates are `cover`, `product-hero`, `product-grid`, `product-detail`, and `contact`. Callers add or replace templates per call with `options.templates` (there is no global registry).
+- **Template** → decides where text and images go on a page. Built-in templates are `cover`, `product-hero`, `product-grid`, `product-detail`, `contact`, `section-divider`, `feature-columns`, `comparison-table`, `gallery`, `customization-options`, and `table-of-contents`. Callers add or replace templates per call with `options.templates` (there is no global registry).
 - **Theme** → color palette, font selection(s), logo. Becomes CSS variables; templates never hardcode colors or fonts.
 
 ## Tech stack
@@ -112,7 +113,8 @@ Follow `.claude/skills/git-workflow/SKILL.md`:
 - Catalog data is untrusted. Escape every string with `escapeHtml` before putting it in HTML, and validate URLs (`isSafeImageSrc`, `isSafeLinkUrl`) and theme values (colors, font stacks) before they reach markup or CSS.
 - Asset loading is confined: local files must resolve (after symlinks) inside `baseDir`, only http(s) is downloaded, sizes are capped, and file types come from the bytes, never from names or headers. Embedded fonts and font URLs are checked before they enter CSS.
 - QR colors, UTM values, and sizes are validated before use. A QR code must be dark-on-light with at least 4:1 contrast, and its quiet zone is never removed; only absolute URLs get QR codes.
-- Templates must use only theme CSS variables, never literal colors or fonts.
+- Templates must use only theme CSS variables, never literal colors or fonts. Template `css` is rejected if it contains `</style` or `<!--`.
+- Google Fonts: family names and weights are validated before they reach a URL; downloaded font files must come from `fonts.gstatic.com` and are checked by their bytes.
 
 ## Rules for changes
 

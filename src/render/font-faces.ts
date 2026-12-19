@@ -15,6 +15,8 @@ const extensionToFormat: Readonly<Record<string, string>> = {
   ttf: 'truetype',
   otf: 'opentype',
 };
+const unicodeRangePattern =
+  /^U\+[0-9A-Fa-f?]{1,6}(?:-[0-9A-Fa-f]{1,6})?(?:\s*,\s*U\+[0-9A-Fa-f?]{1,6}(?:-[0-9A-Fa-f]{1,6})?)*$/;
 const safeFontDataUri =
   /^data:font\/(?:woff2|woff|ttf|otf);base64,[A-Za-z0-9+/=]+$/;
 // No quotes, backslashes, parentheses, whitespace or angle brackets, so the
@@ -52,6 +54,16 @@ export function checkFontFaceFields(
     return problem(
       `${path}.style`,
       `"${path}.style" must be "normal", "italic", or "oblique".`
+    );
+  }
+  if (
+    face.unicodeRange !== undefined &&
+    (typeof face.unicodeRange !== 'string' ||
+      !unicodeRangePattern.test(face.unicodeRange.trim()))
+  ) {
+    return problem(
+      `${path}.unicodeRange`,
+      `"${path}.unicodeRange" must look like "U+0000-00FF, U+0131" (code points only).`
     );
   }
   return undefined;
@@ -95,6 +107,9 @@ export function fontFacesToCss(
       `font-weight: ${face.weight ?? 'normal'}`,
       `font-style: ${face.style ?? 'normal'}`,
       'font-display: swap',
+      ...(face.unicodeRange === undefined
+        ? []
+        : [`unicode-range: ${face.unicodeRange.trim()}`]),
     ];
     rules.push(`@font-face { ${declarations.join('; ')}; }`);
   }

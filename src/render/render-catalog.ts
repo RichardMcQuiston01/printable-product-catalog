@@ -1,12 +1,11 @@
 import { err, ok, type Result } from '../result.js';
 import type {
-  Catalog,
+  ChromeOptions,
   FontFaceSpec,
+  GoogleFontSpec,
   Labels,
   PageSize,
-  PageSpec,
   PageTemplate,
-  Product,
   QrOptions,
   Theme,
   ThemeOverrides,
@@ -15,7 +14,13 @@ import type {
 import { generateQrSvg } from '../qr/qr-svg.js';
 import { builtInTemplates } from '../templates/built-in.js';
 import { isScannablePair } from '../theme/contrast.js';
-import { resolveTheme, themeToCss } from '../theme/theme.js';
+import { checkThemeContrast } from '../theme/check-contrast.js';
+import { fontPairings } from '../theme/presets.js';
+import {
+  resolveTheme,
+  selectedFontPairing,
+  themeToCss,
+} from '../theme/theme.js';
 import { escapeHtml } from '../utils/escape.js';
 import { appendUtm } from '../utils/utm.js';
 import {
@@ -25,10 +30,17 @@ import {
 } from '../utils/url.js';
 import { createIssues } from '../validate/issues.js';
 import { validateCatalog } from '../validate/validate-catalog.js';
-import { checkQrOptions, checkUtm } from '../validate/validate-options.js';
+import {
+  checkChromeOptions,
+  checkQrOptions,
+  checkUtm,
+} from '../validate/validate-options.js';
 import { validateThemeOverrides } from '../validate/validate-theme.js';
 
+import { renderChrome } from './chrome.js';
 import { fontFacesToCss } from './font-faces.js';
+import { googleFontsLinks } from './google-fonts.js';
+import { planPages } from './plan-pages.js';
 import { buildStyles } from './styles.js';
 
 export interface RenderOptions {
@@ -47,6 +59,13 @@ export interface RenderOptions {
    * the family in `theme.fonts`. The export functions resolve files for you.
    */
   fontFaces?: FontFaceSpec[];
+  /**
+   * Google Fonts to load in the browser with `<link>` tags (needs internet
+   * when the page is opened). The export functions embed them instead.
+   */
+  googleFonts?: GoogleFontSpec[];
+  /** Running header and footer, and page numbers. */
+  chrome?: ChromeOptions;
   /** Makes product names in the grid link to a page per product. */
   productHref?: (productId: string) => string | undefined;
   /** Size, error correction, and colors for QR codes. */
@@ -65,6 +84,14 @@ const defaultLabels: Labels = {
   noImage: 'Image coming soon',
   scanToOrder: 'Scan to order',
   scanToView: 'Scan to view online',
+  contents: 'Contents',
+  contentsContinued: '(continued)',
+  products: 'Products',
+  price: 'Price',
+  compare: 'Compare',
+  included: 'Included',
+  notIncluded: 'Not included',
+  section: 'Section',
 };
 
 const blackOnWhite = { dark: '#000000', light: '#ffffff' } as const;
@@ -97,17 +124,6 @@ function resolveQrColors(
       : 'No theme color pair is dark-on-light enough for QR codes; using black on white. Set options.qr.dark and options.qr.light to override.'
   );
   return blackOnWhite;
-}
-
-function defaultPages(catalog: Catalog): PageSpec[] {
-  return [
-    { template: 'cover' },
-    ...catalog.products.map((product) => ({
-      template: 'product-hero',
-      productId: product.id,
-    })),
-    { template: 'contact' },
-  ];
 }
 
 /**
@@ -148,11 +164,11 @@ export function renderCatalogHtml(
     ...builtInTemplates,
     ...options.templates,
   };
-  const productsById = new Map<string, Product>(
-    catalog.products.map((product) => [product.id, product])
-  );
 
-  const optionProblem = checkQrOptions(options.qr) ?? checkUtm(options.utm);
+  const optionProblem =
+    checkQrOptions(options.qr) ??
+    checkUtm(options.utm) ??
+    checkChromeOptions(options.chrome);
   if (optionProblem !== undefined) return err(optionProblem, warnings);
 
   const trackUrl = (url: string): string => appendUtm(url, options.utm);
@@ -181,6 +197,25 @@ export function renderCatalogHtml(
     return `<figure class="qr">${svg.value}${figcaption}</figure>`;
   };
 
+  warnings.push(...checkThemeContrast(theme));
+  const pairing = selectedFontPairing(catalog.theme, optionTheme);
+  if (pairing !== undefined) {
+    const needed = fontPairings[pairing].googleFonts.map((f) => f.family);
+    const loaded = new Set(
+      [...(options.googleFonts ?? []), ...(options.fontFaces ?? [])].map(
+        (font) => font.family.trim().toLowerCase()
+      )
+    );
+    const missing = needed.filter((name) => !loaded.has(name.toLowerCase()));
+    if (missing.length > 0) {
+      warnings.push(
+        `Font pairing "${pairing}" uses ${missing.join(' and ')} (not loaded), so system fonts are shown instead. Pass them in "googleFonts" (or "fontFaces").`
+      );
+    }
+  }
+  const fontLinks = googleFontsLinks(options.googleFonts ?? []);
+  if (!fontLinks.ok) return err(fontLinks.error, warnings);
+
   const fontCss = fontFacesToCss(options.fontFaces ?? [], 'options.fontFaces');
   if (!fontCss.ok) return err(fontCss.error, warnings);
 
@@ -193,63 +228,45 @@ export function renderCatalogHtml(
           return href !== undefined && isSafeLinkUrl(href) ? href : undefined;
         };
 
-  const pages = catalog.pages ?? defaultPages(catalog);
+  const plan = planPages(catalog, templates, labels);
+  if (!plan.ok) return err(plan.error, warnings);
   const renderedPages: string[] = [];
+  const usedCss = new Map<string, string>();
 
-  for (const [index, page] of pages.entries()) {
-    const template = templates[page.template];
-    const path = `pages[${index}]`;
-    if (template === undefined) {
-      return err(
-        {
-          code: 'unknown-template',
-          path,
-          message: `"${path}" uses template "${page.template}", which is not registered. Available: ${Object.keys(templates).join(', ')}.`,
-        },
-        warnings
-      );
-    }
-
-    const product =
-      page.productId === undefined
-        ? undefined
-        : productsById.get(page.productId);
-    const products = (page.productIds ?? [])
-      .map((id) => productsById.get(id))
-      .filter((found): found is Product => found !== undefined);
-
-    if (template.requires === 'product' && product === undefined) {
-      return err(
-        {
-          code: 'missing-product',
-          path,
-          message: `"${path}" uses template "${page.template}", which needs a "productId".`,
-        },
-        warnings
-      );
-    }
-    if (template.requires === 'products' && products.length === 0) {
-      return err(
-        {
-          code: 'missing-products',
-          path,
-          message: `"${path}" uses template "${page.template}", which needs a non-empty "productIds" list.`,
-        },
-        warnings
-      );
+  for (const planned of plan.value.pages) {
+    const { spec, template, path, pageNumber } = planned;
+    if (template.css !== undefined && !usedCss.has(spec.template)) {
+      if (/<\/style|<!--/i.test(template.css)) {
+        return err(
+          {
+            code: 'invalid-template-css',
+            path,
+            message: `The "css" of template "${spec.template}" must not contain "</style" or "<!--".`,
+          },
+          warnings
+        );
+      }
+      usedCss.set(spec.template, template.css.trim());
     }
 
     let body: string;
     try {
       body = template.render({
         catalog,
-        page,
+        page: spec,
         theme,
         labels,
-        products,
+        pageNumber,
+        outline: plan.value.outline,
+        products: planned.products,
         trackUrl,
         qrCode,
-        ...(product !== undefined && { product }),
+        warn: (message) => warnings.push(message),
+        ...(planned.section !== undefined && { section: planned.section }),
+        ...(planned.outlinePart !== undefined && {
+          outlinePart: planned.outlinePart,
+        }),
+        ...(planned.product !== undefined && { product: planned.product }),
         ...(safeProductHref !== undefined && { productHref: safeProductHref }),
       });
     } catch (error) {
@@ -258,15 +275,24 @@ export function renderCatalogHtml(
         {
           code: 'template-failed',
           path,
-          message: `Template "${page.template}" threw while rendering "${path}": ${reason}`,
+          message: `Template "${spec.template}" threw while rendering "${path}": ${reason}`,
         },
         warnings
       );
     }
 
-    const footer = `<footer class="page__footer"><span>${escapeHtml(catalog.brand.name)}</span><span>${escapeHtml(labels.page)} ${index + 1}</span></footer>`;
+    const { header, footer } =
+      template.chrome === false
+        ? { header: '', footer: '' }
+        : renderChrome({
+            chrome: options.chrome,
+            catalog,
+            labels,
+            pageNumber,
+            section: planned.section,
+          });
     renderedPages.push(
-      `<section class="page page--${escapeHtml(page.template)}" data-page="${index + 1}">\n${body}\n${footer}\n</section>`
+      `<section class="page page--${escapeHtml(spec.template)}" id="page-${pageNumber}" data-page="${pageNumber}">\n${header}${body}\n${footer}\n</section>`
     );
   }
 
@@ -277,10 +303,9 @@ export function renderCatalogHtml(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(catalog.title)}</title>
-<style>
+${fontLinks.value === '' ? '' : `${fontLinks.value}\n`}<style>
 ${themeToCss(theme)}
-${fontCss.value === '' ? '' : `${fontCss.value}\n`}${buildStyles(pageSize)}
-</style>
+${fontCss.value === '' ? '' : `${fontCss.value}\n`}${buildStyles(pageSize)}${usedCss.size === 0 ? '' : `\n${[...usedCss.values()].join('\n')}`}\n</style>
 </head>
 <body>
 <main class="catalog catalog--${pageSize}">

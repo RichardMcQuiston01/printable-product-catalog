@@ -1,7 +1,13 @@
-import type { PageTemplate } from '../schema/types.js';
+import type { OutlineInput, PageTemplate } from '../schema/types.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatUrlForDisplay } from '../utils/url.js';
 
+import { comparisonTable } from './comparison-table.js';
+import { customizationOptionsPage } from './customization-options.js';
+import { featureColumns } from './feature-columns.js';
+import { gallery } from './gallery.js';
+import { sectionDivider } from './section-divider.js';
+import { tableOfContents } from './table-of-contents.js';
 import {
   renderCustomizations,
   renderDescription,
@@ -11,7 +17,16 @@ import {
   renderPurchase,
 } from './shared.js';
 
+function productOutlineTitle({
+  page,
+  product,
+}: OutlineInput): string | undefined {
+  return page.title ?? product?.name;
+}
+
 const cover: PageTemplate = {
+  chrome: false,
+  outlineTitle: () => undefined,
   render({ catalog, labels, trackUrl, qrCode }) {
     const { brand, link } = catalog;
     const logo =
@@ -39,6 +54,7 @@ const cover: PageTemplate = {
 
 const productHero: PageTemplate = {
   requires: 'product',
+  outlineTitle: productOutlineTitle,
   render({ product, labels, trackUrl, qrCode }) {
     if (product === undefined) return '';
     return `<div class="hero__image">${renderImage(product.images[0], 'hero__img', labels)}</div>
@@ -52,6 +68,7 @@ ${renderDescription(product)}
 
 const productDetail: PageTemplate = {
   requires: 'product',
+  outlineTitle: productOutlineTitle,
   render({ product, labels, trackUrl, qrCode }) {
     if (product === undefined) return '';
     const gallery = (
@@ -69,10 +86,11 @@ const productDetail: PageTemplate = {
 
 const productGrid: PageTemplate = {
   requires: 'products',
+  outlineTitle: ({ page, labels }) => page.title ?? labels.products,
   render({ page, products, labels, productHref }) {
     const heading =
       page.title === undefined
-        ? ''
+        ? `<h2 class="sr-only">${escapeHtml(labels.products)}</h2>`
         : `<h2 class="grid__title">${escapeHtml(page.title)}</h2>`;
     const cards = products
       .map((product) => {
@@ -90,6 +108,7 @@ const productGrid: PageTemplate = {
 };
 
 const contact: PageTemplate = {
+  outlineTitle: ({ labels }) => labels.contact,
   render({ catalog, labels, trackUrl, qrCode }) {
     const { brand, link } = catalog;
     const { contact: details } = brand;
@@ -126,4 +145,10 @@ export const builtInTemplates: Readonly<Record<string, PageTemplate>> = {
   'product-detail': productDetail,
   'product-grid': productGrid,
   contact,
+  'section-divider': sectionDivider,
+  'feature-columns': featureColumns,
+  'comparison-table': comparisonTable,
+  gallery,
+  'customization-options': customizationOptionsPage,
+  'table-of-contents': tableOfContents,
 };
