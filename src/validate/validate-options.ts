@@ -1,5 +1,9 @@
 import type { CatalogError } from '../result.js';
-import type { QrOptions, UtmParameters } from '../schema/types.js';
+import type {
+  ChromeOptions,
+  QrOptions,
+  UtmParameters,
+} from '../schema/types.js';
 
 import { isValidColor } from './validate-theme.js';
 
@@ -80,6 +84,39 @@ export function checkUtm(
         `"options.utm.${key}" must be a non-empty string of at most 100 characters.`
       );
     }
+  }
+  return undefined;
+}
+
+const headerChoices = ['none', 'brand', 'catalog-title', 'section'];
+const footerChoices = ['brand', 'catalog-title', 'none'];
+
+/** Returns the first problem with chrome options, or undefined when they are fine. */
+export function checkChromeOptions(
+  chrome: ChromeOptions | undefined
+): CatalogError | undefined {
+  if (chrome === undefined) return undefined;
+  const { header, footer, pageNumbers } = chrome;
+  if (header !== undefined && !headerChoices.includes(header)) {
+    return problem(
+      'invalid-chrome-options',
+      'options.chrome.header',
+      `"options.chrome.header" must be one of: ${headerChoices.join(', ')}.`
+    );
+  }
+  if (footer !== undefined && !footerChoices.includes(footer)) {
+    return problem(
+      'invalid-chrome-options',
+      'options.chrome.footer',
+      `"options.chrome.footer" must be one of: ${footerChoices.join(', ')}.`
+    );
+  }
+  if (pageNumbers !== undefined && typeof pageNumbers !== 'boolean') {
+    return problem(
+      'invalid-chrome-options',
+      'options.chrome.pageNumbers',
+      '"options.chrome.pageNumbers" must be true or false.'
+    );
   }
   return undefined;
 }

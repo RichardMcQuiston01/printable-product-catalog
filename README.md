@@ -64,7 +64,34 @@ if (result.ok) {
 }
 ```
 
-Open the file in a browser and print it, or use "Save as PDF". Without a `pages` list the catalog is a cover, one page per product, and a contact page. Set `pages` to choose templates (`cover`, `product-hero`, `product-detail`, `product-grid`, `contact`) and their order, or pass your own through `options.templates`.
+Open the file in a browser and print it, or use "Save as PDF". Without a `pages` list the catalog is a cover, one page per product, and a contact page. Set `pages` to choose templates and their order, or pass your own through `options.templates` (see [custom templates](docs/custom-templates.md)).
+
+### Templates, themes, and fonts
+
+Built-in templates: `cover`, `product-hero`, `product-detail`, `product-grid`, `contact`, plus:
+
+| Template                | Needs                  | Use it for                                                       |
+| ----------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `section-divider`       | `title`, `subtitle?`   | A full-bleed page that opens a group of products.                |
+| `feature-columns`       | `items` (up to 12)     | Two columns of headings and short text, such as "Why choose us". |
+| `comparison-table`      | `productIds` (up to 5) | Price, category, features, and options side by side.             |
+| `gallery`               | `productId`            | Large photos of one product (up to 6).                           |
+| `customization-options` | `productId`            | Every option of one product as cards of choices.                 |
+| `table-of-contents`     | nothing                | Titles with page links. Usually added for you (see below).       |
+
+Choose a layout per page (`pages[].template`), per product (`product.template`), or for every product (`catalog.productTemplate`; default `product-hero`). `product.template` and `productTemplate` apply when `pages` is not set. See [`examples/template-showcase.json`](examples/template-showcase.json) for every page type.
+
+**Table of contents and page chrome.** Set `tableOfContents: true` to add a contents page after the cover (more pages if the list is long). Entries link to each page and show page numbers; pages after a `section-divider` are indented, and `toc: false` on a page leaves it out. The `chrome` render option sets the running header (`'none'`, `'brand'`, `'catalog-title'`, `'section'`), footer (`'brand'`, `'catalog-title'`, `'none'`), and `pageNumbers`. Cover and divider pages never show them.
+
+**Themes.** `theme: { preset: 'modern' }` picks a look: `classic` (default), `modern`, `earthy`, or `bold`. Then `fontPairing` sets fonts: `system-serif` and `system-sans` need nothing installed; `editorial`, `modern`, `warm`, and `literary` use Google Fonts. Your own `palette` and `fonts` apply last. All presets meet WCAG AA text contrast, and `checkThemeContrast(theme)` warns about custom colors that do not.
+
+**Fonts.** Three ways, all safe to combine:
+
+- `googleFonts: [{ family: 'Playfair Display', weights: [400, 700] }]` in `renderCatalogHtml` adds `<link>` tags (needs internet when the page opens). In the export functions the same option downloads the files from Google and embeds them (`googleFontSubsets` defaults to `latin` and `latin-ext`), so the output works offline and prints identically. If Google cannot be reached you get a warning and system fonts.
+- `fontFaces: [{ family: 'Brand Sans', src: './fonts/brand.woff2' }]` embeds your own files.
+- Selecting a Google `fontPairing` without loading its fonts adds a warning.
+
+**Accessibility.** The HTML uses headings, lists, real tables with `scope`, `nav` for the contents, alt text, and hidden duplicates of running headers. `exportPdf` creates a tagged PDF with bookmarks (Playwright 1.42+ / Puppeteer 22+; older versions ignore the flags).
 
 ### Exporting
 
@@ -160,7 +187,7 @@ renderCatalogHtml(catalog, {
 
 ### Examples
 
-See [`examples/sample-catalog.json`](examples/sample-catalog.json) for a complete catalog with four fictional products, three page layouts, and a custom theme.
+See [`examples/sample-catalog.json`](examples/sample-catalog.json) for a complete catalog with four fictional products, three page layouts, and a custom theme, and [`examples/template-showcase.json`](examples/template-showcase.json) for every built-in page type with the `modern` theme and a table of contents.
 
 ### Development
 
@@ -168,6 +195,8 @@ See [`examples/sample-catalog.json`](examples/sample-catalog.json) for a complet
 npm install
 npm run check   # format check, lint, typecheck, test, build
 ```
+
+Optional visual regression (needs Playwright and Chromium): `npm run test:visual:update` saves page screenshots as local baselines, and `npm run test:visual` compares against them after a change. Baselines depend on your installed fonts, so they are not committed and CI does not run this.
 
 [Back to Top](#table-of-contents)
 

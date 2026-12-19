@@ -1,5 +1,7 @@
 import type { ThemeOverrides } from '../schema/types.js';
 
+import { builtInThemes, fontPairings } from '../theme/presets.js';
+
 import { addError, addWarning, isJsonObject, type Issues } from './issues.js';
 
 /** True for hex colors and rgb()/hsl() values, the only forms allowed in CSS and SVG output. */
@@ -41,6 +43,33 @@ export function validateThemeOverrides(
   }
 
   const overrides: ThemeOverrides = {};
+
+  const preset = value['preset'];
+  if (preset !== undefined) {
+    if (typeof preset === 'string' && preset in builtInThemes) {
+      overrides.preset = preset as keyof typeof builtInThemes;
+    } else {
+      addError(
+        issues,
+        'invalid-preset',
+        `${path}.preset`,
+        `"${path}.preset" must be one of: ${Object.keys(builtInThemes).join(', ')}.`
+      );
+    }
+  }
+  const pairing = value['fontPairing'];
+  if (pairing !== undefined) {
+    if (typeof pairing === 'string' && pairing in fontPairings) {
+      overrides.fontPairing = pairing as keyof typeof fontPairings;
+    } else {
+      addError(
+        issues,
+        'invalid-font-pairing',
+        `${path}.fontPairing`,
+        `"${path}.fontPairing" must be one of: ${Object.keys(fontPairings).join(', ')}.`
+      );
+    }
+  }
 
   if (value['palette'] !== undefined) {
     const palette = value['palette'];

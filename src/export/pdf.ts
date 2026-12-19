@@ -23,6 +23,8 @@ interface PdfPage {
   pdf(options: {
     preferCSSPageSize: boolean;
     printBackground: boolean;
+    tagged: boolean;
+    outline: boolean;
   }): Promise<Uint8Array>;
 }
 interface PdfBrowser {
@@ -112,6 +114,10 @@ export async function exportPdf(
     const pdf = await page.pdf({
       preferCSSPageSize: true,
       printBackground: true,
+      // Structure tags and bookmarks make the PDF readable by assistive tech
+      // and navigable. Older browser versions ignore options they do not know.
+      tagged: true,
+      outline: true,
     });
     return withWarnings(ok(new Uint8Array(pdf)), html.warnings);
   } catch (error) {

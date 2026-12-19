@@ -1,32 +1,45 @@
-import type { Theme, ThemeOverrides } from '../schema/types.js';
+import type {
+  FontPairingName,
+  Theme,
+  ThemeOverrides,
+} from '../schema/types.js';
 
-export const defaultTheme: Theme = {
-  palette: {
-    primary: '#1f3a5f',
-    secondary: '#4a6785',
-    accent: '#c8963e',
-    background: '#ffffff',
-    surface: '#f4f6f9',
-    text: '#1c2430',
-    mutedText: '#566173',
-    onPrimary: '#ffffff',
-  },
-  fonts: {
-    heading: "Georgia, 'Times New Roman', serif",
-    body: "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-  },
-};
+import { builtInThemes, fontPairings } from './presets.js';
 
-/** Merges overrides (later wins) over the default theme. */
-export function resolveTheme(
-  ...overrides: (ThemeOverrides | undefined)[]
-): Theme {
-  return overrides.reduce<Theme>(
-    (theme, override) => ({
-      palette: { ...theme.palette, ...override?.palette },
-      fonts: { ...theme.fonts, ...override?.fonts },
-    }),
-    defaultTheme
+export const defaultTheme: Theme = builtInThemes.classic;
+
+/**
+ * Merges theme layers over the default theme; later layers win. Inside a
+ * layer, `preset` applies first, then `fontPairing`, then `palette` and `fonts`.
+ */
+export function resolveTheme(...layers: (ThemeOverrides | undefined)[]): Theme {
+  return layers.reduce<Theme>((theme, layer) => {
+    if (layer === undefined) return theme;
+    const preset =
+      layer.preset === undefined ? undefined : builtInThemes[layer.preset];
+    const pairing =
+      layer.fontPairing === undefined
+        ? undefined
+        : fontPairings[layer.fontPairing];
+    return {
+      palette: { ...theme.palette, ...preset?.palette, ...layer.palette },
+      fonts: {
+        ...theme.fonts,
+        ...preset?.fonts,
+        ...(pairing && { heading: pairing.heading, body: pairing.body }),
+        ...layer.fonts,
+      },
+    };
+  }, builtInThemes.classic);
+}
+
+/** The font pairing chosen by the last layer that names one. */
+export function selectedFontPairing(
+  ...layers: (ThemeOverrides | undefined)[]
+): FontPairingName | undefined {
+  return layers.reduce<FontPairingName | undefined>(
+    (chosen, layer) => layer?.fontPairing ?? chosen,
+    undefined
   );
 }
 

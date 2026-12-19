@@ -54,13 +54,13 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 
 ## Phase 4: Templates and design quality
 
-- [ ] More page templates: section divider, two-column feature page, comparison table, gallery, customization options page, table of contents.
-- [ ] Multiple built-in themes and ready-to-use font pairings; Google Fonts and local font files supported.
-- [ ] Per-page template selection and per-product overrides.
-- [ ] Custom template API so callers can register their own templates, with documented contract and types.
-- [ ] Automatic table of contents and page numbers; running headers and footers.
-- [ ] Visual regression tests (rendered PDF/screenshot comparison).
-- [ ] Accessibility pass: alt text, contrast checks, semantic structure, reading order.
+- [x] More page templates: section divider, two-column feature page, comparison table, gallery, customization options page, table of contents.
+- [x] Multiple built-in themes and ready-to-use font pairings; Google Fonts and local font files supported.
+- [x] Per-page template selection and per-product overrides.
+- [x] Custom template API so callers can register their own templates, with documented contract and types.
+- [x] Automatic table of contents and page numbers; running headers and footers.
+- [x] Visual regression tests: opt-in `npm run test:visual` compares page screenshots with local baselines (not run in CI, because results depend on installed fonts).
+- [x] Accessibility pass: alt text, contrast checks, semantic structure, reading order.
 
 ## Phase 5: Integration experience
 

@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Templates: `section-divider`, `feature-columns`, `comparison-table`, `gallery`, `customization-options`, and `table-of-contents`; page fields `subtitle`, `items`, and `toc`.
+- Per-product `template` and catalog `productTemplate` (used when `pages` is not set); unknown ones report their field path.
+- `tableOfContents: true` adds a linked contents page with page numbers (and continuation pages); sections group entries.
+- `chrome` render option: running header and footer, page numbers. Cover and divider pages hide them.
+- Theme presets `classic`, `modern`, `earthy`, `bold` and font pairings (`system-serif`, `system-sans`, `editorial`, `modern`, `warm`, `literary`), exported as `builtInThemes` and `fontPairings`.
+- Google Fonts: `googleFonts` renders `<link>` tags; in exports it downloads and embeds the files (`googleFontSubsets`). `fontFaces` accepts `unicodeRange`.
+- `checkThemeContrast`, and contrast and font-loading warnings during rendering.
+- Custom template API: `css`, `chrome`, `section`, `outlineTitle`, and context fields `pageNumber`, `section`, `outline`, `outlinePart`, `warn`; experimental `templateHelpers`; guide in `docs/custom-templates.md`.
+- PDF export writes a tagged PDF with bookmarks.
+- Opt-in visual regression tests (`npm run test:visual`), `examples/template-showcase.json`, dev dependencies `pixelmatch` and `pngjs`.
+
 - QR codes: `generateQrSvg` (SVG with the required 4-module quiet zone, drawn as a single path), `link.qr` for a code beside any product link, `product.qrTarget` for a "Scan to order" code, and the `qr` render option (`sizeMm`, `errorCorrection`, `dark`, `light`). QR colors default to the theme and fall back to a scannable pair when contrast is too low.
 - `catalog.link`: the online version of the catalog, shown on the cover and contact page, with an optional QR code.
 - `utm` render and export option: adds `utm_*` parameters to http(s) links and QR codes without overwriting existing ones. The printed address stays clean.
@@ -15,6 +26,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- Pages have `id="page-N"` for in-document links; the footer is hidden from screen readers; product grids without a title get a hidden `<h2>`; the cover no longer renders a footer.
+- `.sr-only` and visible focus styles added to the base CSS.
 - Product hero pages now let the image fill the space left over, so added links and QR codes never push content off the page.
 - Exports: `exportSingleFileHtml` (images and fonts inlined), `exportStaticSite` (`index.html`, hashed assets, optional per-product pages, optional `baseUrl`), `exportZip` (reproducible zip bytes), and `exportPdf` (Playwright or Puppeteer, loaded only when used).
 - Asset loading from data URIs, in-memory buffers (`assets`), local files confined to `baseDir`, and http(s) URLs, with content-based type detection and a `maxAssetBytes` limit.

@@ -5,6 +5,7 @@ import type {
   Catalog,
   CustomizationOption,
   ImageRef,
+  PageItem,
   PageSpec,
   Product,
   ProductLink,
@@ -210,6 +211,7 @@ function readProduct(
   const sku = readString(raw, 'sku', path, issues, false);
   const price = readString(raw, 'price', path, issues, false);
   const category = readString(raw, 'category', path, issues, false);
+  const template = readString(raw, 'template', path, issues, false);
   let qrTarget = readString(raw, 'qrTarget', path, issues, false);
   if (qrTarget !== undefined && !isSafeLinkUrl(qrTarget)) {
     addWarning(
@@ -239,6 +241,7 @@ function readProduct(
     ...(sku !== undefined && { sku }),
     ...(price !== undefined && { price }),
     ...(category !== undefined && { category }),
+    ...(template !== undefined && { template }),
     ...(qrTarget !== undefined && { qrTarget }),
   };
 }
@@ -298,6 +301,32 @@ function readBrand(raw: unknown, issues: Issues): Brand | undefined {
   };
 }
 
+function readPageItems(raw: unknown, path: string, issues: Issues): PageItem[] {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) {
+    addError(issues, 'invalid-type', path, `"${path}" must be an array.`);
+    return [];
+  }
+  const items: PageItem[] = [];
+  raw.forEach((entry, index) => {
+    const itemPath = `${path}[${index}]`;
+    if (!isJsonObject(entry)) {
+      addError(
+        issues,
+        'invalid-type',
+        itemPath,
+        `"${itemPath}" must be an object with a "title".`
+      );
+      return;
+    }
+    const title = readString(entry, 'title', itemPath, issues, true);
+    const text = readString(entry, 'text', itemPath, issues, false);
+    if (title === undefined) return;
+    items.push({ title, ...(text !== undefined && { text }) });
+  });
+  return items;
+}
+
 function readPages(
   raw: unknown[],
   productIds: ReadonlySet<string>,
@@ -318,6 +347,17 @@ function readPages(
     const template = readString(entry, 'template', path, issues, true);
     const productId = readString(entry, 'productId', path, issues, false);
     const title = readString(entry, 'title', path, issues, false);
+    const subtitle = readString(entry, 'subtitle', path, issues, false);
+    const items = readPageItems(entry['items'], `${path}.items`, issues);
+    const tocFlag = entry['toc'];
+    if (tocFlag !== undefined && typeof tocFlag !== 'boolean') {
+      addError(
+        issues,
+        'invalid-type',
+        `${path}.toc`,
+        `"${path}.toc" must be true or false.`
+      );
+    }
     const listedIds = readArray(entry, 'productIds', path, issues).filter(
       (id): id is string => typeof id === 'string'
     );
@@ -340,6 +380,9 @@ function readPages(
       ...(productId !== undefined && { productId }),
       ...(listedIds.length > 0 && { productIds: listedIds }),
       ...(title !== undefined && { title }),
+      ...(subtitle !== undefined && { subtitle }),
+      ...(items.length > 0 && { items }),
+      ...(typeof tocFlag === 'boolean' && { toc: tocFlag }),
     });
   });
   return pages;
@@ -399,6 +442,22 @@ export function validateCatalog(input: unknown): Result<Catalog> {
     seenIds,
     issues
   );
+  const productTemplate = readString(
+    input,
+    'productTemplate',
+    '',
+    issues,
+    false
+  );
+  const tocFlag = input['tableOfContents'];
+  if (tocFlag !== undefined && typeof tocFlag !== 'boolean') {
+    addError(
+      issues,
+      'invalid-type',
+      'tableOfContents',
+      '"tableOfContents" must be true or false.'
+    );
+  }
   const link =
     input['link'] === undefined
       ? undefined
@@ -425,6 +484,8 @@ export function validateCatalog(input: unknown): Result<Catalog> {
       ...(subtitle !== undefined && { subtitle }),
       ...(theme !== undefined && { theme }),
       ...(pages.length > 0 && { pages }),
+      ...(productTemplate !== undefined && { productTemplate }),
+      ...(typeof tocFlag === 'boolean' && { tableOfContents: tocFlag }),
       ...(link !== undefined && { link }),
     },
     issues.warnings
