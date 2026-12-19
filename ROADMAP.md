@@ -35,12 +35,13 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 
 ## Phase 2: Exports
 
-- [ ] Single-file HTML export (images and fonts inlined).
-- [ ] Static-site export: folder with `index.html`, assets, and optional per-product pages.
-- [ ] Zipped static-site export (`Buffer`/`Uint8Array` returned; the caller saves it).
-- [ ] PDF export via optional peer dependency (Playwright or Puppeteer), lazy-loaded, with a clear error if it is not installed.
-- [ ] Output targets for a website: relative asset paths, configurable `baseUrl`, and a link-friendly standalone PDF.
-- [ ] Image handling: remote URLs, local paths, buffers, and data URIs; inlining and size/quality controls.
+- [x] Single-file HTML export (images and fonts inlined).
+- [x] Static-site export: folder with `index.html`, assets, and optional per-product pages.
+- [x] Zipped static-site export (`Buffer`/`Uint8Array` returned; the caller saves it).
+- [x] PDF export via optional peer dependency (Playwright or Puppeteer), lazy-loaded, with a clear error if it is not installed.
+- [x] Output targets for a website: relative asset paths, configurable `baseUrl`, and a link-friendly standalone PDF.
+- [x] Image handling: remote URLs, local paths (confined to a base folder), in-memory buffers, and data URIs; inlining; a maximum file size.
+- [ ] Image resizing and re-encoding to keep print files light (needs an image library such as `sharp`, probably an optional peer).
 
 **Done when:** the same catalog exports to PDF, single-file HTML, and a zipped site that can be deployed unchanged.
 

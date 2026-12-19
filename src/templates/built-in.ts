@@ -63,18 +63,21 @@ const productDetail: PageTemplate = {
 
 const productGrid: PageTemplate = {
   requires: 'products',
-  render({ page, products, labels }) {
+  render({ page, products, labels, productHref }) {
     const heading =
       page.title === undefined
         ? ''
         : `<h2 class="grid__title">${escapeHtml(page.title)}</h2>`;
     const cards = products
-      .map(
-        (
-          product
-        ) => `<article class="card">${renderImage(product.images[0], 'card__img', labels)}
-<h3>${escapeHtml(product.name)}</h3>${renderMeta(product, labels)}${renderDescription(product)}</article>`
-      )
+      .map((product) => {
+        const href = productHref?.(product.id);
+        const name =
+          href === undefined
+            ? escapeHtml(product.name)
+            : `<a href="${escapeHtml(href)}">${escapeHtml(product.name)}</a>`;
+        return `<article class="card">${renderImage(product.images[0], 'card__img', labels)}
+<h3>${name}</h3>${renderMeta(product, labels)}${renderDescription(product)}</article>`;
+      })
       .join('');
     return `${heading}<div class="grid">${cards}</div>`;
   },

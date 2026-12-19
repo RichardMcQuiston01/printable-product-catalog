@@ -30,7 +30,7 @@ npm install @richardmcquiston01/create-printable-catalog
 
 ### Usage
 
-The package is under active development; see the [roadmap](ROADMAP.md). Your project owns and saves the catalog data. This package formats it and returns HTML (PDF and zip export are planned).
+The package is under active development; see the [roadmap](ROADMAP.md). Your project owns and saves the catalog data. This package formats it and returns HTML, a static site, a zip, or a PDF.
 
 ```ts
 import { writeFileSync } from 'node:fs';
@@ -65,6 +65,59 @@ if (result.ok) {
 ```
 
 Open the file in a browser and print it, or use "Save as PDF". Without a `pages` list the catalog is a cover, one page per product, and a contact page. Set `pages` to choose templates (`cover`, `product-hero`, `product-detail`, `product-grid`, `contact`) and their order, or pass your own through `options.templates`.
+
+### Exporting
+
+Every export returns data; you save it. All of them load images (and fonts) for you from data URIs, `https://` URLs, files under `baseDir`, or in-memory buffers you pass as `assets`.
+
+```ts
+import { writeFile } from 'node:fs/promises';
+import {
+  exportPdf,
+  exportSingleFileHtml,
+  exportStaticSite,
+  exportZip,
+} from '@richardmcquiston01/create-printable-catalog';
+
+const options = {
+  baseDir: './product-images', // relative image paths are read from here
+  pageSize: 'a4' as const,
+  fontFaces: [
+    { family: 'Playfair Display', src: 'fonts/playfair.woff2', weight: '700' },
+  ],
+  theme: { fonts: { heading: "'Playfair Display', Georgia, serif" } },
+};
+
+// One self-contained file: images and fonts embedded.
+const html = await exportSingleFileHtml(catalog, options);
+if (html.ok) await writeFile('catalog.html', html.value);
+
+// A folder to deploy: index.html, assets/, and products/<id>.html.
+const site = await exportStaticSite(catalog, {
+  ...options,
+  productPages: true,
+});
+if (site.ok) {
+  for (const file of site.value.files) {
+    // write file.path under your output folder (create sub-folders as needed)
+  }
+}
+
+// The same site as zip bytes.
+const zip = await exportZip(catalog, { ...options, productPages: true });
+if (zip.ok) await writeFile('catalog-site.zip', zip.value);
+
+// PDF with clickable links (needs playwright or puppeteer in your project).
+const pdf = await exportPdf(catalog, options);
+if (pdf.ok) await writeFile('catalog.pdf', pdf.value);
+```
+
+Notes:
+
+- Relative paths work from any folder. To host under a fixed address, pass `baseUrl: '/catalog/'` or a full `https://` URL to `exportStaticSite` or `exportZip`.
+- An image that cannot be loaded keeps its original address and adds a warning instead of failing the export. Files over `maxAssetBytes` (10 MiB by default) are refused. Relative paths cannot leave `baseDir`.
+- `exportPdf` loads Playwright or Puppeteer only when called. Install one yourself, for example `npm install playwright && npx playwright install chromium`. Inside some containers add `launchArgs: ['--no-sandbox']`.
+- To try everything on the sample catalog, run `npm run example`. It writes to `examples/out/`.
 
 `validateCatalog(data)` checks data without rendering. Both functions return a `Result`: check `ok`, then use `value`, or read `error` (with every problem in `details`). `warnings` lists problems that were fixed automatically, such as a missing image.
 

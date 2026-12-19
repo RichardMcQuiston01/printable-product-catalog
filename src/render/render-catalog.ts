@@ -1,6 +1,7 @@
 import { err, ok, type Result } from '../result.js';
 import type {
   Catalog,
+  FontFaceSpec,
   Labels,
   PageSize,
   PageSpec,
@@ -11,10 +12,12 @@ import type {
 import { builtInTemplates } from '../templates/built-in.js';
 import { resolveTheme, themeToCss } from '../theme/theme.js';
 import { escapeHtml } from '../utils/escape.js';
+import { isSafeLinkUrl } from '../utils/url.js';
 import { createIssues } from '../validate/issues.js';
 import { validateCatalog } from '../validate/validate-catalog.js';
 import { validateThemeOverrides } from '../validate/validate-theme.js';
 
+import { fontFacesToCss } from './font-faces.js';
 import { buildStyles } from './styles.js';
 
 export interface RenderOptions {
@@ -28,6 +31,13 @@ export interface RenderOptions {
   templates?: Record<string, PageTemplate>;
   /** Replaces built-in template text, for localization. */
   labels?: Partial<Labels>;
+  /**
+   * Fonts to embed with `@font-face`. `src` must already be a URL; reference
+   * the family in `theme.fonts`. The export functions resolve files for you.
+   */
+  fontFaces?: FontFaceSpec[];
+  /** Makes product names in the grid link to a page per product. */
+  productHref?: (productId: string) => string | undefined;
 }
 
 const defaultLabels: Labels = {
@@ -93,6 +103,18 @@ export function renderCatalogHtml(
     catalog.products.map((product) => [product.id, product])
   );
 
+  const fontCss = fontFacesToCss(options.fontFaces ?? [], 'options.fontFaces');
+  if (!fontCss.ok) return err(fontCss.error, warnings);
+
+  const { productHref } = options;
+  const safeProductHref =
+    productHref === undefined
+      ? undefined
+      : (productId: string): string | undefined => {
+          const href = productHref(productId);
+          return href !== undefined && isSafeLinkUrl(href) ? href : undefined;
+        };
+
   const pages = catalog.pages ?? defaultPages(catalog);
   const renderedPages: string[] = [];
 
@@ -148,6 +170,7 @@ export function renderCatalogHtml(
         labels,
         products,
         ...(product !== undefined && { product }),
+        ...(safeProductHref !== undefined && { productHref: safeProductHref }),
       });
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
@@ -176,7 +199,7 @@ export function renderCatalogHtml(
 <title>${escapeHtml(catalog.title)}</title>
 <style>
 ${themeToCss(theme)}
-${buildStyles(pageSize)}
+${fontCss.value === '' ? '' : `${fontCss.value}\n`}${buildStyles(pageSize)}
 </style>
 </head>
 <body>

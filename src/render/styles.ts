@@ -68,6 +68,7 @@ div.image-placeholder { display: flex; align-items: center; justify-content: cen
 .card { break-inside: avoid; }
 .card__img { width: 100%; height: 2.2in; object-fit: cover; display: block; background: var(--color-surface); margin-bottom: 0.1in; }
 .card h3 { font-size: 13pt; }
+.card h3 a { color: inherit; text-decoration: none; }
 .card .description { font-size: 10pt; }
 
 .contact__body { margin: auto 0; border-left: 0.12in solid var(--color-accent); padding-left: 0.3in; }

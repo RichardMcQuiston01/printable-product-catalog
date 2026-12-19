@@ -116,6 +116,20 @@ export interface Labels {
 
 export type PageSize = 'letter' | 'a4';
 
+/** A web font to embed. */
+export interface FontFaceSpec {
+  /** Name to use in theme font stacks, for example `"Playfair Display"`. */
+  family: string;
+  /**
+   * In render options: the font URL (https, relative, or `data:font/*`).
+   * In export options: where to read the font from (path, URL, or data URI).
+   */
+  src: string;
+  /** `"400"`, `"700"`, `"normal"`, `"bold"`, or a range like `"100 900"`. */
+  weight?: string;
+  style?: 'normal' | 'italic' | 'oblique';
+}
+
 export interface TemplateContext {
   catalog: Catalog;
   page: PageSpec;
@@ -125,6 +139,8 @@ export interface TemplateContext {
   product?: Product;
   /** Set for templates that declare `requires: 'products'`. */
   products: Product[];
+  /** Returns a page URL for a product, when the renderer was given one. */
+  productHref?: (productId: string) => string | undefined;
 }
 
 /** A page layout: a pure function from data to HTML for the page body. */
