@@ -3,9 +3,10 @@ import type {
   ImageRef,
   Labels,
   Product,
-  ProductLink,
+  TemplateContext,
 } from '../schema/types.js';
 import { escapeHtml } from '../utils/escape.js';
+import { formatUrlForDisplay } from '../utils/url.js';
 
 export function renderImage(
   image: ImageRef | undefined,
@@ -43,16 +44,32 @@ export function renderCustomizations(
   return `<section class="block"><h3>${escapeHtml(labels.customizationOptions)}</h3><dl class="options">${rows}</dl></section>`;
 }
 
-/** Links show their address as text too, because printed pages cannot be clicked. */
-export function renderLinks(links: ProductLink[], labels: Labels): string {
-  if (links.length === 0) return '';
-  const items = links
-    .map(
-      (link) =>
-        `<li><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a> <span class="link__url">${escapeHtml(link.url)}</span></li>`
-    )
+export type PurchaseTools = Pick<
+  TemplateContext,
+  'labels' | 'trackUrl' | 'qrCode'
+>;
+
+/**
+ * "Where to buy": each link as a button on screen and as underlined text with
+ * its address in print, an optional QR code beside it, and a "Scan to order"
+ * code for the product's `qrTarget`.
+ */
+export function renderPurchase(product: Product, tools: PurchaseTools): string {
+  const { labels, trackUrl, qrCode } = tools;
+  if (product.links.length === 0 && product.qrTarget === undefined) return '';
+
+  const items = product.links
+    .map((link) => {
+      const qr = link.qr === true ? qrCode(link.url, labels.scanToOrder) : '';
+      return `<li class="link"><div class="link__text"><a class="link__button" href="${escapeHtml(trackUrl(link.url))}">${escapeHtml(link.label)}</a> <span class="link__url">${escapeHtml(formatUrlForDisplay(link.url))}</span></div>${qr}</li>`;
+    })
     .join('');
-  return `<section class="block"><h3>${escapeHtml(labels.whereToBuy)}</h3><ul class="links">${items}</ul></section>`;
+  const list = items === '' ? '' : `<ul class="links">${items}</ul>`;
+  const orderCode =
+    product.qrTarget === undefined
+      ? ''
+      : qrCode(product.qrTarget, labels.scanToOrder);
+  return `<section class="block block--wide"><h3>${escapeHtml(labels.whereToBuy)}</h3><div class="purchase">${list}${orderCode}</div></section>`;
 }
 
 export function renderMeta(product: Product, labels: Labels): string {

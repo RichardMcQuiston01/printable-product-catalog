@@ -29,3 +29,16 @@ export function isSafeLinkUrl(value: string): boolean {
   if (!hasScheme.test(trimmed)) return true;
   return /^(https?|mailto|tel):/i.test(trimmed);
 }
+
+/** Readable form for print: no scheme, no `mailto:`, no trailing slash. */
+export function formatUrlForDisplay(url: string): string {
+  return url
+    .trim()
+    .replace(/^(?:https?:\/\/|mailto:)/i, '')
+    .replace(/\/$/, '');
+}
+
+/** True when a scanner could open it without knowing the page it was printed on. */
+export function isAbsoluteUrl(url: string): boolean {
+  return /^(?:https?:\/\/|mailto:|tel:)/i.test(url.trim());
+}

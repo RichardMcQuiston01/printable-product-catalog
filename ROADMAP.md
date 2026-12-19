@@ -47,10 +47,10 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 
 ## Phase 3: Links and QR codes
 
-- [ ] Per-product "Where to buy" links (label + URL), shown in HTML as buttons and in print as readable text.
-- [ ] QR code generation (SVG) per link, with configurable size, error correction, and colors that match the theme.
-- [ ] Catalog-level QR/link (for example the live online version of the catalog) on the cover or back page.
-- [ ] Optional UTM parameter appending for tracking links.
+- [x] Per-product "Where to buy" links (label + URL), shown in HTML as buttons and in print as readable text.
+- [x] QR code generation (SVG) per link, with configurable size, error correction, and colors that match the theme.
+- [x] Catalog-level QR/link (for example the live online version of the catalog) on the cover or back page.
+- [x] Optional UTM parameter appending for tracking links.
 
 ## Phase 4: Templates and design quality
 

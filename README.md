@@ -119,6 +119,43 @@ Notes:
 - `exportPdf` loads Playwright or Puppeteer only when called. Install one yourself, for example `npm install playwright && npx playwright install chromium`. Inside some containers add `launchArgs: ['--no-sandbox']`.
 - To try everything on the sample catalog, run `npm run example`. It writes to `examples/out/`.
 
+### Links and QR codes
+
+Add buying links to a product, and ask for a QR code on the ones that need it (useful on paper):
+
+```ts
+const catalog = {
+  // ...
+  link: {
+    label: 'Browse online',
+    url: 'https://acme.example/catalog',
+    qr: true,
+  },
+  products: [
+    {
+      id: 'mug',
+      name: 'Stoneware Mug',
+      links: [
+        { label: 'Order wholesale', url: 'https://acme.example/mug', qr: true },
+        { label: 'Ask a question', url: 'mailto:sales@acme.example' },
+      ],
+      qrTarget: 'https://acme.example/order/mug', // adds a "Scan to order" code
+    },
+  ],
+};
+
+renderCatalogHtml(catalog, {
+  utm: { source: 'catalog', medium: 'print', campaign: 'spring-2027' },
+  qr: { sizeMm: 26, errorCorrection: 'Q' },
+});
+```
+
+- Links are buttons on screen. In print they become underlined text with the web address underneath, so readers can type it.
+- `catalog.link` appears on the cover and the contact page.
+- `utm` adds `utm_*` parameters to http(s) links and to what the QR codes open. It never overwrites a value already in the URL, and the printed address stays clean.
+- QR codes use your theme's primary color if it scans well (dark on a light background, at least 4:1 contrast). Otherwise they use your text color, then black. Codes always keep their quiet zone. Only full addresses (`https://`, `mailto:`, `tel:`) get a QR code; relative links are skipped with a warning.
+- Need only a code? `generateQrSvg('https://acme.example', { errorCorrection: 'H', dark: '#1f3a5f' })` returns an SVG string.
+
 `validateCatalog(data)` checks data without rendering. Both functions return a `Result`: check `ok`, then use `value`, or read `error` (with every problem in `details`). `warnings` lists problems that were fixed automatically, such as a missing image.
 
 ### Examples

@@ -60,6 +60,36 @@ function readImage(
   return { src, alt };
 }
 
+function readLink(
+  entry: unknown,
+  path: string,
+  issues: Issues
+): ProductLink | undefined {
+  if (!isJsonObject(entry)) {
+    addWarning(
+      issues,
+      path,
+      'link must be an object with "label" and "url"; skipped.'
+    );
+    return undefined;
+  }
+  const label = readString(entry, 'label', path, createIssues(), true);
+  const url = readString(entry, 'url', path, createIssues(), true);
+  if (label === undefined || url === undefined || !isSafeLinkUrl(url)) {
+    addWarning(
+      issues,
+      path,
+      'link needs a "label" and an http(s), mailto, tel, or relative "url"; skipped.'
+    );
+    return undefined;
+  }
+  const qr = entry['qr'];
+  if (qr !== undefined && typeof qr !== 'boolean') {
+    addWarning(issues, `${path}.qr`, '"qr" must be true or false; ignored.');
+  }
+  return { label, url, ...(qr === true && { qr }) };
+}
+
 function readLinks(
   raw: unknown[],
   path: string,
@@ -67,26 +97,8 @@ function readLinks(
 ): ProductLink[] {
   const links: ProductLink[] = [];
   raw.forEach((entry, index) => {
-    const linkPath = `${path}[${index}]`;
-    if (!isJsonObject(entry)) {
-      addWarning(
-        issues,
-        linkPath,
-        'link must be an object with "label" and "url"; skipped.'
-      );
-      return;
-    }
-    const label = readString(entry, 'label', linkPath, createIssues(), true);
-    const url = readString(entry, 'url', linkPath, createIssues(), true);
-    if (label === undefined || url === undefined || !isSafeLinkUrl(url)) {
-      addWarning(
-        issues,
-        linkPath,
-        'link needs a "label" and an http(s), mailto, tel, or relative "url"; skipped.'
-      );
-      return;
-    }
-    links.push({ label, url });
+    const link = readLink(entry, `${path}[${index}]`, issues);
+    if (link !== undefined) links.push(link);
   });
   return links;
 }
@@ -387,6 +399,10 @@ export function validateCatalog(input: unknown): Result<Catalog> {
     seenIds,
     issues
   );
+  const link =
+    input['link'] === undefined
+      ? undefined
+      : readLink(input['link'], 'link', issues);
 
   if (issues.errors.length > 0 || title === undefined || brand === undefined) {
     const details: CatalogError[] = issues.errors;
@@ -409,6 +425,7 @@ export function validateCatalog(input: unknown): Result<Catalog> {
       ...(subtitle !== undefined && { subtitle }),
       ...(theme !== undefined && { theme }),
       ...(pages.length > 0 && { pages }),
+      ...(link !== undefined && { link }),
     },
     issues.warnings
   );
