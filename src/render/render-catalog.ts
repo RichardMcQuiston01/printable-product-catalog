@@ -143,6 +143,19 @@ export function renderCatalogHtml(
       warnings
     );
   }
+  if (
+    options.pageSize !== undefined &&
+    !['letter', 'a4'].includes(options.pageSize)
+  ) {
+    return err(
+      {
+        code: 'invalid-page-size',
+        path: 'options.pageSize',
+        message: `"options.pageSize" must be "letter" or "a4" but was "${String(options.pageSize)}".`,
+      },
+      warnings
+    );
+  }
   const direction = options.dir ?? directionForLanguage(lang);
   const catalog = applyPriceFormatting(
     validated.value,

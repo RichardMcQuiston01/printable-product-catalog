@@ -4,6 +4,22 @@ import {
   type RenderOptions,
 } from '../render/render-catalog.js';
 
+const entities: Readonly<Record<string, string>> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+};
+
+/** Reverses `escapeHtml`, and nothing else. */
+function decodeEscapedText(text: string): string {
+  return text.replace(
+    /&(?:amp|lt|gt|quot|#39);/g,
+    (entity) => entities[entity] ?? entity
+  );
+}
+
 export interface CatalogPreview {
   /** The complete HTML document. */
   html: string;
@@ -31,7 +47,10 @@ export function renderCatalogPreview(
   const rendered = renderCatalogHtml(input, options);
   if (!rendered.ok) return rendered;
   const html = rendered.value;
-  const title = /<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? 'Catalog';
+  // The title in the HTML is escaped; the frame's name must be plain text.
+  const title = decodeEscapedText(
+    /<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? 'Catalog'
+  );
   const pageCount = html.match(/<section class="page /g)?.length ?? 0;
   return ok(
     {

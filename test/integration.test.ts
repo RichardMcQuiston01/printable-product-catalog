@@ -273,3 +273,50 @@ describe('command line', () => {
     expect(quiet.err.join('')).toBe('');
   });
 });
+
+describe('review fixes', () => {
+  it('forwards dir and locale through every export', async () => {
+    const { exportSingleFileHtml } = await import('../src/index.js');
+    const input = {
+      ...catalogWith(pngDataUri),
+      currency: 'EUR',
+      products: [{ id: 'a', name: 'A', priceAmount: 1234.5 }],
+    };
+    const result = await exportSingleFileHtml(input, {
+      lang: 'ar',
+      dir: 'ltr',
+      locale: 'de-DE',
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value).toContain('<html lang="ar" dir="ltr">');
+    expect(result.value).toMatch(/1\.234,50\s€/);
+  });
+
+  it('gives the preview a plain-text title', () => {
+    const result = renderCatalogPreview({
+      ...catalogWith(pngDataUri),
+      title: 'Bows & Arrows <"x">',
+    });
+    expect(result.ok && result.value.title).toBe('Bows & Arrows <"x">');
+    expect(result.ok && result.value.iframe.title).toBe(
+      'Bows & Arrows <"x"> preview'
+    );
+  });
+
+  it('rejects an unknown page size instead of throwing', async () => {
+    const { renderCatalogHtml } = await import('../src/index.js');
+    const result = renderCatalogHtml(catalogWith(pngDataUri), {
+      pageSize: 'A4' as 'a4',
+    });
+    expect(!result.ok && result.error.code).toBe('invalid-page-size');
+    const fake = fakeIo(catalogWith(pngDataUri));
+    expect(
+      await runCli(['build', 'catalog.json', '--page-size', 'A4'], fake.io)
+    ).toBe(2);
+    expect(fake.err.join('')).toContain('--page-size');
+    expect(
+      await runCli(['build', 'catalog.json', '--dir', 'up'], fakeIo({}).io)
+    ).toBe(2);
+  });
+});

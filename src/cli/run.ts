@@ -255,8 +255,16 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
       : catalog;
 
   const pageSize = text('page-size') as PageSize | undefined;
+  if (pageSize !== undefined && !['letter', 'a4'].includes(pageSize)) {
+    io.stderr(`--page-size must be "letter" or "a4" but was "${pageSize}".\n`);
+    return 2;
+  }
   const lang = text('lang');
   const dir = text('dir') as 'ltr' | 'rtl' | undefined;
+  if (dir !== undefined && !['ltr', 'rtl'].includes(dir)) {
+    io.stderr(`--dir must be "ltr" or "rtl" but was "${dir}".\n`);
+    return 2;
+  }
   const locale = text('locale');
   const baseUrl = text('base-url');
   const baseDirArg = text('base-dir');

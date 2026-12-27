@@ -120,7 +120,7 @@ export function Editor({ catalog }: { catalog: unknown }) {
 ```
 
 - In the browser, images are not inlined for you (that needs file access). Use `https:` URLs or `data:` URIs in the catalog, and the downloaded HTML will show them as long as they stay reachable.
-- To get a PDF in the browser, open the downloaded file and use "Print" then "Save as PDF", or call `iframe.contentWindow?.print()`.
+- To get a PDF in the browser, open the downloaded file and use "Print" then "Save as PDF". The sandboxed preview frame cannot be printed from the parent page (its empty `sandbox` gives it a separate origin), so offer the download for printing.
 - Not React? `renderCatalogPreview(catalog, options)` returns `{ html, pageCount, iframe: { srcdoc, sandbox, title } }`; put those on any `<iframe>`.
 
 ## Command line
