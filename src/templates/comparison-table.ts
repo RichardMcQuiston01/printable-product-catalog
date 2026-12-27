@@ -127,7 +127,7 @@ export const comparisonTable: PageTemplate = {
 .compare { width: 100%; border-collapse: collapse; font-size: 10pt; }
 .compare thead th { vertical-align: bottom; text-align: center; padding: 0.08in 0.06in; font-family: var(--font-heading); color: var(--color-primary); }
 .compare__thumb { display: block; width: 100%; height: 0.9in; object-fit: cover; margin-bottom: 0.06in; background: var(--color-surface); }
-.compare tbody th { text-align: left; font-weight: 600; padding: 0.06in 0.08in; width: 28%; }
+.compare tbody th { text-align: start; font-weight: 600; padding: 0.06in 0.08in; width: 28%; }
 .compare td { text-align: center; padding: 0.06in; }
 .compare tbody tr { break-inside: avoid; border-bottom: 1px solid var(--color-surface); }
 .compare tbody tr:nth-child(odd) { background: var(--color-surface); }

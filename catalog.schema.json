@@ -1,0 +1,396 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://unpkg.com/@richardmcquiston01/create-printable-catalog/catalog.schema.json",
+  "title": "Printable product catalog",
+  "description": "Input for @richardmcquiston01/create-printable-catalog. The package validates data at runtime too; this schema gives editors autocomplete and early typo detection.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "brand": {
+      "$ref": "#/definitions/Brand"
+    },
+    "theme": {
+      "$ref": "#/definitions/Theme"
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Product"
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Page"
+      }
+    },
+    "productTemplate": {
+      "description": "A built-in template id, or the id of a custom template you pass in options.templates.",
+      "anyOf": [
+        {
+          "enum": [
+            "cover",
+            "product-hero",
+            "product-detail",
+            "product-grid",
+            "contact",
+            "section-divider",
+            "feature-columns",
+            "comparison-table",
+            "gallery",
+            "customization-options",
+            "table-of-contents"
+          ]
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "tableOfContents": {
+      "type": "boolean"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{3}$"
+    },
+    "link": {
+      "$ref": "#/definitions/Link"
+    }
+  },
+  "additionalProperties": false,
+  "required": ["title", "brand", "products"],
+  "definitions": {
+    "ImageRef": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "description": "https URL, relative path, or data:image URI."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Describes the image for screen readers."
+        }
+      },
+      "additionalProperties": false,
+      "required": ["src", "alt"]
+    },
+    "Link": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qr": {
+          "type": "boolean",
+          "description": "Also show a QR code for this link."
+        }
+      },
+      "additionalProperties": false,
+      "required": ["label", "url"]
+    },
+    "Customization": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": ["name", "choices"]
+    },
+    "Product": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "description": "Unique, URL-safe id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImageRef"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Customization"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Link"
+          }
+        },
+        "sku": {
+          "type": "string"
+        },
+        "price": {
+          "type": "string",
+          "description": "Display text such as \"$24.00\". Wins over priceAmount."
+        },
+        "priceAmount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Formatted with Intl.NumberFormat using the currency and options.locale."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{3}$",
+          "description": "ISO 4217 code, such as USD."
+        },
+        "category": {
+          "type": "string"
+        },
+        "qrTarget": {
+          "type": "string",
+          "description": "Shows a \"Scan to order\" QR code that points here."
+        },
+        "template": {
+          "description": "Template for this product page when the catalog has no pages list.",
+          "anyOf": [
+            {
+              "enum": [
+                "cover",
+                "product-hero",
+                "product-detail",
+                "product-grid",
+                "contact",
+                "section-divider",
+                "feature-columns",
+                "comparison-table",
+                "gallery",
+                "customization-options",
+                "table-of-contents"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": ["id", "name"]
+    },
+    "Brand": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logo": {
+          "$ref": "#/definitions/ImageRef"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "website": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "required": ["name"]
+    },
+    "Theme": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "enum": ["classic", "modern", "earthy", "bold"]
+        },
+        "fontPairing": {
+          "enum": [
+            "system-serif",
+            "system-sans",
+            "editorial",
+            "modern",
+            "warm",
+            "literary"
+          ]
+        },
+        "palette": {
+          "type": "object",
+          "properties": {
+            "primary": {
+              "type": "string",
+              "description": "Hex (#1f3a5f) or rgb()/hsl() color."
+            },
+            "secondary": {
+              "type": "string",
+              "description": "Hex (#1f3a5f) or rgb()/hsl() color."
+            },
+            "accent": {
+              "type": "string",
+              "description": "Hex (#1f3a5f) or rgb()/hsl() color."
+            },
+            "background": {
+              "type": "string",
+              "description": "Hex (#1f3a5f) or rgb()/hsl() color."
+            },
+            "surface": {
+              "type": "string",
+              "description": "Hex (#1f3a5f) or rgb()/hsl() color."
+            },
+            "text": {
+              "type": "string",
+              "description": "Hex (#1f3a5f) or rgb()/hsl() color."
+            },
+            "mutedText": {
+              "type": "string",
+              "description": "Hex (#1f3a5f) or rgb()/hsl() color."
+            },
+            "onPrimary": {
+              "type": "string",
+              "description": "Hex (#1f3a5f) or rgb()/hsl() color."
+            }
+          },
+          "additionalProperties": false
+        },
+        "fonts": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string",
+              "description": "CSS font-family stack."
+            },
+            "body": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Page": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "description": "A built-in template id, or the id of a custom template you pass in options.templates.",
+          "anyOf": [
+            {
+              "enum": [
+                "cover",
+                "product-hero",
+                "product-detail",
+                "product-grid",
+                "contact",
+                "section-divider",
+                "feature-columns",
+                "comparison-table",
+                "gallery",
+                "customization-options",
+                "table-of-contents"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "productId": {
+          "type": "string"
+        },
+        "productIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": ["title"]
+          },
+          "description": "Headings with text for feature-columns."
+        },
+        "toc": {
+          "type": "boolean",
+          "description": "false leaves this page out of the table of contents."
+        }
+      },
+      "additionalProperties": false,
+      "required": ["template"]
+    }
+  }
+}

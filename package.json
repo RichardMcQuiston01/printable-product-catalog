@@ -28,10 +28,33 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./browser": {
+      "import": {
+        "types": "./dist/browser.d.ts",
+        "default": "./dist/browser.js"
+      },
+      "require": {
+        "types": "./dist/browser.d.cts",
+        "default": "./dist/browser.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./catalog.schema.json": "./catalog.schema.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "catalog.schema.json",
+    "docs",
     "README.md",
     "LICENSE",
     "COPYRIGHT",
@@ -62,13 +85,17 @@
   },
   "peerDependencies": {
     "playwright": ">=1.40.0",
-    "puppeteer": ">=21.0.0"
+    "puppeteer": ">=21.0.0",
+    "react": ">=18.0.0"
   },
   "peerDependenciesMeta": {
     "playwright": {
       "optional": true
     },
     "puppeteer": {
+      "optional": true
+    },
+    "react": {
       "optional": true
     }
   },
@@ -77,15 +104,23 @@
     "@types/node": "^22.0.0",
     "@types/pngjs": "^6.0.5",
     "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "ajv": "^8.21.0",
     "eslint": "^9.0.0",
     "eslint-config-prettier": "^10.0.0",
     "jsqr": "^1.4.0",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsup": "^8.0.0",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^5.1.2"
+  },
+  "bin": {
+    "create-printable-catalog": "./dist/cli.js"
   }
 }

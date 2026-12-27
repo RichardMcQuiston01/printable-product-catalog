@@ -144,7 +144,7 @@ describe('renderCatalogHtml', () => {
       lang: 'de',
     });
     expect(html).toContain('Eigenschaften');
-    expect(html).toContain('<html lang="de">');
+    expect(html).toContain('<html lang="de" dir="ltr">');
   });
 
   it('matches the HTML snapshot for the sample catalog', () => {

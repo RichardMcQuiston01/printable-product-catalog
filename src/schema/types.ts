@@ -44,8 +44,12 @@ export interface Product {
   customizations: CustomizationOption[];
   links: ProductLink[];
   sku?: string;
-  /** Display string, already formatted (for example `"$24.00"`). */
+  /** Display string, already formatted (for example `"$24.00"`). Wins over `priceAmount`. */
   price?: string;
+  /** Numeric price, formatted for you with `Intl.NumberFormat` when `price` is not set. */
+  priceAmount?: number;
+  /** ISO 4217 code such as `"USD"`. Defaults to the catalog's `currency`. */
+  currency?: string;
   category?: string;
   /** Shows a "Scan to order" QR code that points here, apart from any links. */
   qrTarget?: string;
@@ -153,6 +157,8 @@ export interface Catalog {
   pages?: PageSpec[];
   /** Template for product pages when `pages` is not set. */
   productTemplate?: string;
+  /** Default ISO 4217 currency code for products that have a `priceAmount`. */
+  currency?: string;
   /**
    * Adds a table of contents after the cover (more than one page if needed),
    * unless `pages` already has a `table-of-contents` page.

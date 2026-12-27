@@ -1,4 +1,5 @@
 {
+  "$schema": "../catalog.schema.json",
   "title": "Northwind Studio Template Showcase",
   "subtitle": "Every built-in page layout, in the Modern theme",
   "brand": {

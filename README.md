@@ -93,6 +93,19 @@ Choose a layout per page (`pages[].template`), per product (`product.template`),
 
 **Accessibility.** The HTML uses headings, lists, real tables with `scope`, `nav` for the contents, alt text, and hidden duplicates of running headers. `exportPdf` creates a tagged PDF with bookmarks (Playwright 1.42+ / Puppeteer 22+; older versions ignore the flags).
 
+### Using it in your app
+
+- Node scripts and servers: the main entry point (exports, PDF). See [integration guides](docs/integration.md) for a Node script, a Next.js route handler, and a Vite app.
+- Browsers and Vite: `@richardmcquiston01/create-printable-catalog/browser` renders HTML with no Node dependencies, and `renderCatalogPreview` returns what you need for an iframe.
+- React: `import { CatalogPreview } from '@richardmcquiston01/create-printable-catalog/react'` shows a live, sandboxed preview. React is an optional peer dependency.
+- Command line: `npx @richardmcquiston01/create-printable-catalog build catalog.json --html --pdf` (see `--help`).
+- Editors: `catalog.schema.json` gives autocomplete and typo checks for catalog files.
+
+### Languages, direction, and prices
+
+- `lang` sets `<html lang>`, picks bundled labels (`en`, `es`, `fr`, `de`, `ar`; please have a native speaker review them before printing), and sets `dir="rtl"` for right-to-left languages. Override either with `labels` and `dir`. Layout CSS uses logical properties, so pages mirror in RTL. Catalog text (names, descriptions) is yours to translate.
+- `priceAmount` plus `currency` (on the product or the catalog) is formatted with `Intl.NumberFormat` for `options.locale` (default: `lang`). A `price` string you write always wins.
+
 ### Exporting
 
 Every export returns data; you save it. All of them load images (and fonts) for you from data URIs, `https://` URLs, files under `baseDir`, or in-memory buffers you pass as `assets`.

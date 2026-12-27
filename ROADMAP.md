@@ -64,12 +64,12 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 
 ## Phase 5: Integration experience
 
-- [ ] Framework-neutral preview helper (returns HTML for an iframe) and optional React component entry point.
-- [ ] Integration guides: plain Node script, Next.js route handler, Vite single-page app.
-- [ ] Optional CLI wrapper: `create-printable-catalog build catalog.json --pdf --zip`.
-- [ ] JSON Schema published for editor autocomplete and validation of catalog files.
-- [ ] Localization-ready labels (for example "Features", "Options", "Scan to order") and RTL support.
-- [ ] Optional price/currency formatting with `Intl`.
+- [x] Framework-neutral preview helper (returns HTML for an iframe) and optional React component entry point.
+- [x] Integration guides: plain Node script, Next.js route handler, Vite single-page app. The Next.js and Vite snippets are not yet run inside those frameworks.
+- [x] Optional CLI wrapper: `create-printable-catalog build catalog.json --pdf --zip`.
+- [x] JSON Schema published for editor autocomplete and validation of catalog files.
+- [x] Localization-ready labels (for example "Features", "Options", "Scan to order") and RTL support. Bundled translations (es, fr, de, ar) need native review.
+- [x] Optional price/currency formatting with `Intl`.
 
 ## Phase 6: Demo and launch
 
