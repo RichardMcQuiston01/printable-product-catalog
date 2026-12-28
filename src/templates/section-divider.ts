@@ -15,7 +15,7 @@ export const sectionDivider: PageTemplate = {
   },
   css: `
 .page--section-divider { padding: 0; background: var(--color-primary); color: var(--color-on-primary); justify-content: center; }
-.divider__body { margin: 0 var(--page-padding); padding-left: 0.3in; border-left: 0.12in solid var(--color-accent); }
+.divider__body { margin: 0 var(--page-padding); padding-inline-start: 0.3in; border-inline-start: 0.12in solid var(--color-accent); }
 .page--section-divider h2 { color: var(--color-on-primary); font-size: 36pt; }
 .divider__subtitle { font-size: 15pt; margin: 0.2in 0 0; opacity: 0.92; }
 `,

@@ -28,7 +28,11 @@ Each product can show images, description, features, and customization options. 
 
 ```
 src/
-  index.ts            Public API (named exports only)
+  index.ts            Public API for Node (named exports only); re-exports browser.ts
+  browser.ts          Browser-safe API (render, validate, preview, themes, QR). Must never import node:*, export/, assets/, or cli/ (a test enforces it)
+  preview/            renderCatalogPreview: HTML plus iframe attributes
+  react/              Optional React entry (CatalogPreview), React is an optional peer
+  cli/                Command-line wrapper over the public API (run.ts is testable, main.ts is the bin)
   schema/             Types + runtime validation for Catalog, Product, Brand, Template config
   theme/              Brand tokens: palette, fonts, logo -> CSS custom properties; presets, font pairings, contrast checks
   templates/          Page templates: pure functions (data, theme) -> HTML string (one file per newer template; shared.ts has helpers)
@@ -46,6 +50,7 @@ src/
 test/                 Vitest unit + snapshot tests; test/visual is an opt-in screenshot comparison (baselines are local, gitignored)
 docs/                 Guides shipped in the repo (custom-templates.md)
 examples/             Minimal sample catalogs used by tests and the demo
+catalog.schema.json   JSON Schema for catalog files (ships in the package; keep it in step with validate/ and test/schema.test.ts)
 ```
 
 Keep this layout as the code is built; update this section when it changes.
@@ -62,7 +67,8 @@ Keep this layout as the code is built; update this section when it changes.
 - TypeScript (strict), ESM first with a CJS build, shipped with `.d.ts` files.
 - Build: `tsup`. Test: `vitest`. Lint/format: Prettier (see `.prettierrc.json`) plus ESLint.
 - Runtime dependencies are minimal and justified. `fflate` (zip), `qrcode` (QR matrix). Validation is hand-written.
-- Optional peers: `playwright` or `puppeteer` (PDF).
+- Optional peers: `playwright` or `puppeteer` (PDF), `react` (the `/react` entry only).
+- Entry points: `.` (Node), `./browser`, `./react`, plus the `create-printable-catalog` bin. The CLI wraps the API, never the reverse.
 - Print layout uses CSS Paged Media (`@page`, `break-inside`, bleed/margins); do not rely on screen-only layout.
 - Demo is a separate concern (GitHub Pages or a separate repo on Vercel). Keep demo code out of the published package (`files` allow-list in `package.json`).
 
@@ -113,6 +119,7 @@ Follow `.claude/skills/git-workflow/SKILL.md`:
 - Catalog data is untrusted. Escape every string with `escapeHtml` before putting it in HTML, and validate URLs (`isSafeImageSrc`, `isSafeLinkUrl`) and theme values (colors, font stacks) before they reach markup or CSS.
 - Asset loading is confined: local files must resolve (after symlinks) inside `baseDir`, only http(s) is downloaded, sizes are capped, and file types come from the bytes, never from names or headers. Embedded fonts and font URLs are checked before they enter CSS.
 - QR colors, UTM values, and sizes are validated before use. A QR code must be dark-on-light with at least 4:1 contrast, and its quiet zone is never removed; only absolute URLs get QR codes.
+- Layout CSS uses logical properties (`inline-start`, `inset-inline`), never `left`/`right`, so RTL works.
 - Templates must use only theme CSS variables, never literal colors or fonts. Template `css` is rejected if it contains `</style` or `<!--`.
 - Google Fonts: family names and weights are validated before they reach a URL; downloaded font files must come from `fonts.gstatic.com` and are checked by their bytes.
 

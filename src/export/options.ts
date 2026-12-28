@@ -23,6 +23,8 @@ export function pickRenderOptions(options: ExportOptions): RenderOptions {
   return {
     ...(options.pageSize !== undefined && { pageSize: options.pageSize }),
     ...(options.lang !== undefined && { lang: options.lang }),
+    ...(options.dir !== undefined && { dir: options.dir }),
+    ...(options.locale !== undefined && { locale: options.locale }),
     ...(options.theme !== undefined && { theme: options.theme }),
     ...(options.templates !== undefined && { templates: options.templates }),
     ...(options.labels !== undefined && { labels: options.labels }),

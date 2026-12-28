@@ -151,6 +151,46 @@ function readCustomizations(
   return options;
 }
 
+function readPriceAmount(
+  raw: JsonObject,
+  path: string,
+  issues: Issues
+): number | undefined {
+  const value = raw['priceAmount'];
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    addError(
+      issues,
+      'invalid-type',
+      `${path}.priceAmount`,
+      `"${path}.priceAmount" must be a number of 0 or more (use "price" for text such as "From $5").`
+    );
+    return undefined;
+  }
+  return value;
+}
+
+/** Reads an ISO 4217 code such as "USD" (upper-cased); anything else is an error. */
+function readCurrency(
+  raw: JsonObject,
+  path: string,
+  issues: Issues
+): string | undefined {
+  const value = readString(raw, 'currency', path, issues, false);
+  if (value === undefined) return undefined;
+  const code = value.toUpperCase();
+  if (!/^[A-Z]{3}$/.test(code)) {
+    addError(
+      issues,
+      'invalid-currency',
+      path === '' ? 'currency' : `${path}.currency`,
+      `"${path === '' ? 'currency' : `${path}.currency`}" must be a 3-letter ISO 4217 code such as "USD" or "EUR" but was "${value}".`
+    );
+    return undefined;
+  }
+  return code;
+}
+
 function readProduct(
   raw: unknown,
   index: number,
@@ -211,6 +251,8 @@ function readProduct(
   const sku = readString(raw, 'sku', path, issues, false);
   const price = readString(raw, 'price', path, issues, false);
   const category = readString(raw, 'category', path, issues, false);
+  const priceAmount = readPriceAmount(raw, path, issues);
+  const currency = readCurrency(raw, path, issues);
   const template = readString(raw, 'template', path, issues, false);
   let qrTarget = readString(raw, 'qrTarget', path, issues, false);
   if (qrTarget !== undefined && !isSafeLinkUrl(qrTarget)) {
@@ -241,6 +283,8 @@ function readProduct(
     ...(sku !== undefined && { sku }),
     ...(price !== undefined && { price }),
     ...(category !== undefined && { category }),
+    ...(priceAmount !== undefined && { priceAmount }),
+    ...(currency !== undefined && { currency }),
     ...(template !== undefined && { template }),
     ...(qrTarget !== undefined && { qrTarget }),
   };
@@ -449,6 +493,7 @@ export function validateCatalog(input: unknown): Result<Catalog> {
     issues,
     false
   );
+  const currency = readCurrency(input, '', issues);
   const tocFlag = input['tableOfContents'];
   if (tocFlag !== undefined && typeof tocFlag !== 'boolean') {
     addError(
@@ -485,6 +530,7 @@ export function validateCatalog(input: unknown): Result<Catalog> {
       ...(theme !== undefined && { theme }),
       ...(pages.length > 0 && { pages }),
       ...(productTemplate !== undefined && { productTemplate }),
+      ...(currency !== undefined && { currency }),
       ...(typeof tocFlag === 'boolean' && { tableOfContents: tocFlag }),
       ...(link !== undefined && { link }),
     },

@@ -44,7 +44,7 @@ export const customizationOptionsPage: PageTemplate = {
 .page--customization-options h2 { font-size: 24pt; }
 .options__product { margin: 0.06in 0 0; color: var(--color-muted-text); font-size: 12pt; }
 .options__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2in; align-content: start; }
-.options__card { break-inside: avoid; background: var(--color-surface); padding: 0.16in; border-left: 0.06in solid var(--color-accent); }
+.options__card { break-inside: avoid; background: var(--color-surface); padding: 0.16in; border-inline-start: 0.06in solid var(--color-accent); }
 .options__card h3 { font-size: 12pt; margin-bottom: 0.08in; }
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.06in; }
 .chips li { border: 1px solid var(--color-secondary); border-radius: 999px; padding: 0.02in 0.12in; font-size: 9.5pt; background: var(--color-background); }

@@ -28,7 +28,7 @@ export const tableOfContents: PageTemplate = {
 .toc { list-style: none; margin: 0; padding: 0; }
 .toc__item a { display: flex; align-items: baseline; gap: 0.08in; padding: 0.07in 0; color: var(--color-text); text-decoration: none; }
 .toc__item--level1 a { font-weight: 700; font-family: var(--font-heading); color: var(--color-primary); font-size: 12.5pt; }
-.toc__item--level2 a { padding-left: 0.3in; font-size: 11pt; }
+.toc__item--level2 a { padding-inline-start: 0.3in; font-size: 11pt; }
 .toc__leader { flex: 1; border-bottom: 1px dotted var(--color-muted-text); transform: translateY(-0.04em); }
 .toc__page { font-variant-numeric: tabular-nums; color: var(--color-muted-text); }
 `,

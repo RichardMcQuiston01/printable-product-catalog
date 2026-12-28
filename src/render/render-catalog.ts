@@ -37,6 +37,9 @@ import {
 } from '../validate/validate-options.js';
 import { validateThemeOverrides } from '../validate/validate-theme.js';
 
+import { applyPriceFormatting } from './format-price.js';
+import { directionForLanguage } from './direction.js';
+import { labelsForLanguage, localeLabels } from './locale-labels.js';
 import { renderChrome } from './chrome.js';
 import { fontFacesToCss } from './font-faces.js';
 import { googleFontsLinks } from './google-fonts.js';
@@ -48,11 +51,21 @@ export interface RenderOptions {
   pageSize?: PageSize;
   /** Value for `<html lang>`. Defaults to `'en'`. */
   lang?: string;
+  /**
+   * Text direction. Defaults to `'rtl'` for Arabic, Hebrew, Persian, and Urdu
+   * (from `lang`), otherwise `'ltr'`.
+   */
+  dir?: 'ltr' | 'rtl';
+  /** Locale for formatting `priceAmount`, such as `'de-DE'`. Defaults to `lang`. */
+  locale?: string;
   /** Applied over the catalog's own theme. */
   theme?: ThemeOverrides;
   /** Custom templates by id; these may also replace built-in ids. */
   templates?: Record<string, PageTemplate>;
-  /** Replaces built-in template text, for localization. */
+  /**
+   * Replaces built-in template text. Without it, translations bundled for
+   * `lang` (see `localeLabels`) are used, else English.
+   */
   labels?: Partial<Labels>;
   /**
    * Fonts to embed with `@font-face`. `src` must already be a URL; reference
@@ -73,26 +86,6 @@ export interface RenderOptions {
   /** Tracking parameters added to every http(s) link and QR code. */
   utm?: UtmParameters;
 }
-
-const defaultLabels: Labels = {
-  features: 'Features',
-  customizationOptions: 'Customization options',
-  whereToBuy: 'Where to buy',
-  sku: 'SKU',
-  contact: 'Contact',
-  page: 'Page',
-  noImage: 'Image coming soon',
-  scanToOrder: 'Scan to order',
-  scanToView: 'Scan to view online',
-  contents: 'Contents',
-  contentsContinued: '(continued)',
-  products: 'Products',
-  price: 'Price',
-  compare: 'Compare',
-  included: 'Included',
-  notIncluded: 'Not included',
-  section: 'Section',
-};
 
 const blackOnWhite = { dark: '#000000', light: '#ffffff' } as const;
 
@@ -137,8 +130,38 @@ export function renderCatalogHtml(
 ): Result<string> {
   const validated = validateCatalog(input);
   if (!validated.ok) return validated;
-  const catalog = validated.value;
   const warnings = [...validated.warnings];
+
+  const lang = options.lang ?? 'en';
+  if (options.dir !== undefined && !['ltr', 'rtl'].includes(options.dir)) {
+    return err(
+      {
+        code: 'invalid-dir',
+        path: 'options.dir',
+        message: `"options.dir" must be "ltr" or "rtl" but was "${String(options.dir)}".`,
+      },
+      warnings
+    );
+  }
+  if (
+    options.pageSize !== undefined &&
+    !['letter', 'a4'].includes(options.pageSize)
+  ) {
+    return err(
+      {
+        code: 'invalid-page-size',
+        path: 'options.pageSize',
+        message: `"options.pageSize" must be "letter" or "a4" but was "${String(options.pageSize)}".`,
+      },
+      warnings
+    );
+  }
+  const direction = options.dir ?? directionForLanguage(lang);
+  const catalog = applyPriceFormatting(
+    validated.value,
+    options.locale ?? lang,
+    warnings
+  );
 
   const themeIssues = createIssues();
   const optionTheme = validateThemeOverrides(
@@ -159,7 +182,11 @@ export function renderCatalogHtml(
   }
 
   const theme = resolveTheme(catalog.theme, optionTheme);
-  const labels: Labels = { ...defaultLabels, ...options.labels };
+  const labels: Labels = {
+    ...localeLabels['en'],
+    ...labelsForLanguage(lang),
+    ...options.labels,
+  } as Labels;
   const templates: Record<string, PageTemplate> = {
     ...builtInTemplates,
     ...options.templates,
@@ -298,7 +325,7 @@ export function renderCatalogHtml(
 
   const pageSize = options.pageSize ?? 'letter';
   const document = `<!doctype html>
-<html lang="${escapeHtml(options.lang ?? 'en')}">
+<html lang="${escapeHtml(lang)}" dir="${direction}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

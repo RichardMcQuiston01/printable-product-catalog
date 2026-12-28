@@ -1,4 +1,5 @@
 {
+  "$schema": "../catalog.schema.json",
   "title": "Spring Collection 2027",
   "subtitle": "Hand-finished home goods for wholesale partners",
   "brand": {
