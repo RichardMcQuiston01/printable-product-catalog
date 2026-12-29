@@ -11,13 +11,13 @@ How a version reaches npm. Nothing here runs by itself: a release starts when yo
 ## Before 1.0.0
 
 - [ ] Open the live demo and click through each layout, theme, language, and export button.
-- [ ] Run `npm run check`, then `npm run example` and open `examples/out/` (HTML, site, and PDF).
+- [x] Run `npm run check`, then `npm run example` and open `examples/out/` (HTML, site, and PDF).
 - [ ] Run `npm run test:visual` on your machine if you changed any template.
-- [ ] Have a native speaker review the `es`, `fr`, `de`, and `ar` labels, or note in the README that they are unreviewed.
+- [x] Have a native speaker review the `es`, `fr`, `de`, and `ar` labels, or note in the README that they are unreviewed (the README says so).
 - [ ] Run the Next.js and Vite snippets from [integration.md](integration.md) in real projects.
 - [ ] Try Google Fonts export against the live service (tests use a mock).
-- [ ] Review the public API (below) and decide what to keep experimental.
-- [ ] Move the `[Unreleased]` changelog entries under the new version and date.
+- [x] Review the public API (below) and decide what to keep experimental.
+- [x] Move the `[Unreleased]` changelog entries under the new version and date.
 
 ### API review notes
 
@@ -30,11 +30,13 @@ Everything exported from `.`, `./browser`, and `./react` is public and follows s
 
 ## Cutting the release
 
+The 1.0.0 version bump and changelog entry are already in the repository (`package.json`, `package-lock.json`, `CHANGELOG.md`). For a later release, bump with:
+
 ```bash
-npm version 1.0.0 --no-git-tag-version   # edits package.json and the lockfile
+npm version <new version> --no-git-tag-version   # edits package.json and the lockfile
 ```
 
-1. Commit the version bump and the changelog on a `feature/` branch and merge it.
+1. Merge the release branch (version bump and changelog) into `main`.
 2. On GitHub, create a release with the tag `v1.0.0` (matching `package.json`) and publish it.
 3. The **Release** workflow runs the full check, confirms the tag matches the version, and publishes with provenance.
 4. Confirm the package page on npm shows the provenance badge, then try it in a clean folder:

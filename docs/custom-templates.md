@@ -57,4 +57,4 @@ renderCatalogHtml(catalog, {
 
 ## Helpers (experimental)
 
-`templateHelpers` exposes `escapeHtml`, `formatUrlForDisplay`, `renderImage`, `renderFeatures`, `renderCustomizations`, `renderPurchase`, `renderMeta`, and `renderDescription`. They produce the same markup as the built-in templates, and may change before 1.0.
+`templateHelpers` exposes `escapeHtml`, `formatUrlForDisplay`, `renderImage`, `renderFeatures`, `renderCustomizations`, `renderPurchase`, `renderMeta`, and `renderDescription`. They produce the same markup as the built-in templates, and are experimental: they may change in any minor release.
