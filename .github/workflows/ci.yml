@@ -26,3 +26,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm ci --prefix demo
+      - run: npm run build --prefix demo

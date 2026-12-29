@@ -48,7 +48,8 @@ src/
   validate/           Hand-written validation + descriptive, path-based error messages
   utils/              HTML escaping and URL safety checks
 test/                 Vitest unit + snapshot tests; test/visual is an opt-in screenshot comparison (baselines are local, gitignored)
-docs/                 Guides shipped in the repo (custom-templates.md)
+docs/                 Guides shipped in the package (api, theming, custom-templates, export-recipes, integration) plus releasing.md
+demo/                 Vite + React demo for GitHub Pages; not published (outside the `files` allow-list). Uses only the browser entry points
 examples/             Minimal sample catalogs used by tests and the demo
 catalog.schema.json   JSON Schema for catalog files (ships in the package; keep it in step with validate/ and test/schema.test.ts)
 ```

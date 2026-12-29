@@ -198,6 +198,11 @@ renderCatalogHtml(catalog, {
 
 `validateCatalog(data)` checks data without rendering. Both functions return a `Result`: check `ok`, then use `value`, or read `error` (with every problem in `details`). `warnings` lists problems that were fixed automatically, such as a missing image.
 
+### Demo and documentation
+
+- Live demo: once the **Demo** workflow has run, it is at https://richardmcquiston01.github.io/printable-product-catalog/ (source in [`demo/`](demo/README.md)).
+- [API reference](docs/api.md), [theming guide](docs/theming.md), [custom templates](docs/custom-templates.md), [export recipes](docs/export-recipes.md), [integration guides](docs/integration.md), and [releasing](docs/releasing.md).
+
 ### Examples
 
 See [`examples/sample-catalog.json`](examples/sample-catalog.json) for a complete catalog with four fictional products, three page layouts, and a custom theme, and [`examples/template-showcase.json`](examples/template-showcase.json) for every built-in page type with the `modern` theme and a table of contents.

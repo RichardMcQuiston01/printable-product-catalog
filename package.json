@@ -109,6 +109,7 @@
     "ajv": "^8.21.0",
     "eslint": "^9.0.0",
     "eslint-config-prettier": "^10.0.0",
+    "globals": "^17.15.1",
     "jsqr": "^1.4.0",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
@@ -122,5 +123,17 @@
   },
   "bin": {
     "create-printable-catalog": "./dist/cli.js"
+  },
+  "funding": {
+    "type": "individual",
+    "url": "https://ko-fi.com/P1V529Z7ZP"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RichardMcQuiston01/printable-product-catalog.git"
+  },
+  "homepage": "https://github.com/RichardMcQuiston01/printable-product-catalog#readme",
+  "bugs": {
+    "url": "https://github.com/RichardMcQuiston01/printable-product-catalog/issues"
   }
 }

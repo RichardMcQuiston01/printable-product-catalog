@@ -73,11 +73,11 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 
 ## Phase 6: Demo and launch
 
-- [ ] Demo site (GitHub Pages, or a separate repo deployed to Vercel) showing theme switching, template selection, live preview, and export buttons.
-- [ ] Demo uses only fictional products and freely licensed or generated images.
-- [ ] Documentation site or expanded README: API reference, theming guide, template authoring guide, export recipes.
-- [ ] Add the standard donation block to the demo.
-- [ ] 1.0.0 release: API review, changelog, npm publish with provenance, tagged GitHub release.
+- [x] Demo site (GitHub Pages via the **Demo** workflow) showing theme switching, template selection, live preview, and export buttons. It deploys after you set Pages > Source to "GitHub Actions".
+- [x] Demo uses only fictional products and generated images.
+- [x] Expanded docs in `docs/`: API reference, theming guide, template authoring guide, export recipes. (A separate docs site is not planned.)
+- [x] Add the standard donation block to the demo.
+- [ ] 1.0.0 release: API review, changelog, npm publish with provenance, tagged GitHub release. The workflow and checklist are ready ([docs/releasing.md](docs/releasing.md)); the version bump and publish are yours to trigger.
 
 ## Later ideas
 
