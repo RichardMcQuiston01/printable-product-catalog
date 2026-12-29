@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `demo/`: a Vite and React demo (layout, theme, fonts, page size, language, live preview, HTML download, print to PDF) that uses only fictional sample data, with the standard donation card. The **Demo** workflow publishes it to GitHub Pages.
+- Docs: `docs/api.md`, `docs/theming.md`, `docs/export-recipes.md`, and `docs/releasing.md`.
+- **Release** workflow: publishes to npm with provenance when you publish a GitHub release (never on ordinary pushes). CI also builds the demo.
+- `repository`, `homepage`, `bugs`, and `funding` in `package.json`; `.github/FUNDING.yml`.
+
 - `@richardmcquiston01/create-printable-catalog/browser` entry point (no Node dependencies; checked by a test and a browser bundle) and `renderCatalogPreview`, which returns the HTML, page count, and iframe attributes.
 - `@richardmcquiston01/create-printable-catalog/react` entry point with a `CatalogPreview` component (React 18+, optional peer dependency).
 - Command line `create-printable-catalog` with `build` (HTML, site, zip, PDF) and `validate`.
