@@ -31,6 +31,8 @@ export function openForPrint(html: string): boolean {
     return false;
   }
   printWindow.addEventListener('load', () => {
+    // The document is loaded, so the blob is no longer needed.
+    URL.revokeObjectURL(url);
     printWindow.focus();
     printWindow.print();
   });

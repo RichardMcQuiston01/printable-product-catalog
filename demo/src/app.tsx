@@ -80,13 +80,18 @@ export function App(): ReactElement {
   const handleDownloadJson = useCallback((): void => {
     const saved = downloadText(
       'catalog.json',
-      JSON.stringify(catalog, null, 2),
+      // Save the chosen look too, so the file reproduces the preview.
+      JSON.stringify(
+        { ...catalog, theme: { ...catalog.theme, ...options.theme } },
+        null,
+        2
+      ),
       'application/json'
     );
     setNotice(
       saved ? 'Saved catalog.json.' : 'Your browser blocked the download.'
     );
-  }, [catalog]);
+  }, [catalog, options]);
 
   return (
     <div className="demo">

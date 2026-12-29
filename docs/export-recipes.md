@@ -64,7 +64,7 @@ Run it on a Node runtime with a browser installed. Serverless platforms often ne
 
 ## Offline and untrusted data
 
-- `allowRemote: false` refuses every `https://` image, so nothing leaves your machine.
+- `allowRemote: false` stops the export from downloading `https://` images. An image that cannot be loaded keeps its original address, so opening the output or generating a PDF can still request it. Remove remote references, or block the browser's network access, when you need fully offline output.
 - Relative images cannot leave `baseDir`. Give each customer's catalog its own folder.
 - `maxAssetBytes` caps the size of any single image.
 
@@ -86,6 +86,6 @@ npx @richardmcquiston01/create-printable-catalog build catalog.json --html --sit
 
 ## Check your output
 
-- The page count and warnings come back with each result.
+- Check `warnings` on each result. Use `renderCatalogPreview` to get the page count from `result.value.pageCount` after checking `result.ok`.
 - Run `validate` in CI to catch data mistakes before anyone prints.
 - Open the PDF and look at the cover, a product page, and the contact page at 100%.

@@ -1,6 +1,6 @@
 # API reference
 
-Every function returns a `Result`. Check `ok` before using `value`; `warnings` lists soft problems (a missing image, a font that could not load) that did not stop the build.
+Every operation that can fail returns a `Result` (rendering, validation, QR, and the exports; the exports return it inside a `Promise`, so `await` them). Check `ok` before using `value`; `warnings` lists soft problems (a missing image, a font that could not load) that did not stop the build. The theme helpers below are plain functions that return their value directly.
 
 ```ts
 type Result<T> =
@@ -77,12 +77,12 @@ Every export accepts `RenderOptions` (except `productHref`) plus these asset opt
 | `googleFonts`       | none                 | Downloaded from Google and embedded.                         |
 | `googleFontSubsets` | `latin`, `latin-ext` | Subsets to embed.                                            |
 
-| Function                              | Returns                                  |
-| ------------------------------------- | ---------------------------------------- |
-| `exportSingleFileHtml(catalog, opts)` | `Result<string>`                         |
-| `exportStaticSite(catalog, opts)`     | `Result<{ files: { path, content }[] }>` |
-| `exportZip(catalog, opts)`            | `Result<Uint8Array>`                     |
-| `exportPdf(catalog, opts)`            | `Result<Uint8Array>`                     |
+| Function                              | Returns                                           |
+| ------------------------------------- | ------------------------------------------------- |
+| `exportSingleFileHtml(catalog, opts)` | `Promise<Result<string>>`                         |
+| `exportStaticSite(catalog, opts)`     | `Promise<Result<{ files: { path, content }[] }>>` |
+| `exportZip(catalog, opts)`            | `Promise<Result<Uint8Array>>`                     |
+| `exportPdf(catalog, opts)`            | `Promise<Result<Uint8Array>>`                     |
 
 `exportStaticSite` and `exportZip` also take `productPages` (a page per product) and `baseUrl` (`/catalog/` or a full `https://` prefix). `exportPdf` also takes `engine` (`auto`, `playwright`, `puppeteer`), `executablePath`, and `launchArgs`. Recipes are in [export recipes](export-recipes.md).
 
@@ -92,7 +92,7 @@ Every export accepts `RenderOptions` (except `productHref`) plus these asset opt
 | --------------------------- | ------------------------------------------------------------- |
 | `builtInThemes`             | The presets: `classic`, `modern`, `earthy`, `bold`.           |
 | `fontPairings`              | Heading and body stacks plus the Google Fonts each one needs. |
-| `resolveTheme(...layers)`   | Merges theme layers into a full theme.                        |
+| `resolveTheme(...layers)`   | Returns a full `Theme` from merged layers.                    |
 | `themeToCss(theme)`         | The CSS custom properties for a theme.                        |
 | `checkThemeContrast(theme)` | Warnings for text pairs under WCAG AA (4.5:1).                |
 
