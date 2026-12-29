@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
+First stable release. Everything exported from `.`, `./browser`, and `./react` is now public API and follows semver; `templateHelpers` stays experimental. See [docs/api.md](docs/api.md).
+
 ### Added
 
 - `demo/`: a Vite and React demo (layout, theme, fonts, page size, language, live preview, HTML download, print to PDF) that uses only fictional sample data, with the standard donation card. The **Demo** workflow publishes it to GitHub Pages.

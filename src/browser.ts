@@ -27,7 +27,7 @@ import { formatUrlForDisplay } from './utils/url.js';
 /**
  * Experimental: building blocks for custom templates. They produce the same
  * markup as the built-in templates, so custom pages match. Names and output
- * may change before 1.0.
+ * may change in any minor release.
  */
 export const templateHelpers = {
   escapeHtml,

@@ -77,7 +77,7 @@ A drop-in NPM package that turns product data into a professional catalog to sho
 - [x] Demo uses only fictional products and generated images.
 - [x] Expanded docs in `docs/`: API reference, theming guide, template authoring guide, export recipes. (A separate docs site is not planned.)
 - [x] Add the standard donation block to the demo.
-- [ ] 1.0.0 release: API review, changelog, npm publish with provenance, tagged GitHub release. The workflow and checklist are ready ([docs/releasing.md](docs/releasing.md)); the version bump and publish are yours to trigger.
+- [ ] 1.0.0 release: API review, changelog, npm publish with provenance, tagged GitHub release. The version is bumped to 1.0.0 and the changelog is dated; the workflow and checklist are ready ([docs/releasing.md](docs/releasing.md)). Publishing the GitHub release (which runs the npm publish) is yours to trigger; tick this item after it succeeds.
 
 ## Later ideas
 

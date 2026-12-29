@@ -1,6 +1,6 @@
 {
   "name": "@richardmcquiston01/create-printable-catalog",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Generate a professional, printable product catalog (PDF and HTML) from your own product data.",
   "keywords": [
     "catalog",
@@ -122,7 +122,7 @@
     "vitest": "^5.1.2"
   },
   "bin": {
-    "create-printable-catalog": "./dist/cli.js"
+    "create-printable-catalog": "dist/cli.js"
   },
   "funding": {
     "type": "individual",
